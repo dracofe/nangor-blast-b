@@ -95,15 +95,28 @@ Status: Belum, Proses, atau Selesai.
 ## 6. Struktur Folder
 
 ```
-nangor-blast-b/
-├── src/        # source code Java
-├── config/     # file konfigurasi [ISI: misalnya file map, pastikan isinya]
-├── doc/        # dokumen tugas (M1, buklet, log activity)
-├── Makefile    # shortcut build, run, clean lewat Gradle
-└── README.md
+nangor-blast/
+├── src/main/java/nangorblast/
+│   ├── core/        (P1: engine, GameState, Position)
+│   ├── entity/      (P2 & P4: Player, Bomb, Enemy, Boss)
+│   ├── map/         (P3: Block, PowerUp, MapLoader)
+│   └── ui/          (P5: menu, input, renderer)
+├── config/          (contoh map .txt)
+├── doc/             (PDF: pembagian tugas, class diagram)
+├── build.gradle
+├── Makefile
+├── README.md
+└── .gitignore
 ```
 
-> Catatan: folder dan file di atas belum ada di repo.
+Keterangan PIC:
+- P1: Engine & Game Flow
+- P2: Player, Bomb & Explosion
+- P3: Map, Block & Power-Up
+- P4: Enemy & Boss
+- P5: Integrasi, UI & Config
+
+> Catatan: struktur di atas masih rencana, folder dan file-nya belum ada di repo.
 
 ## 7. Konsep OOP dan Design Pattern
 
