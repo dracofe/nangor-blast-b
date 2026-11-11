@@ -96,25 +96,115 @@ Status: Belum, Proses, atau Selesai.
 
 ```
 nangor-blast/
-├── src/main/java/nangorblast/
-│   ├── core/        (P1: engine, GameState, Position)
-│   ├── entity/      (P2 & P4: Player, Bomb, Enemy, Boss)
-│   ├── map/         (P3: Block, PowerUp, MapLoader)
-│   └── ui/          (P5: menu, input, renderer)
-├── config/          (contoh map .txt)
-├── doc/             (PDF: pembagian tugas, class diagram)
-├── build.gradle
+│
+├── src/
+│   └── main/
+│       └── java/
+│           └── nangorblast/
+│               │
+│               ├── Main.java
+│               │
+│               ├── player/                 # PERSON 1
+│               │   ├── Player.java
+│               │   ├── PlayerController.java
+│               │   └── PlayerStats.java
+│               │
+│               ├── bomb/                   # PERSON 1
+│               │   ├── Bomb.java
+│               │   ├── NormalBomb.java
+│               │   ├── PumpedBomb.java
+│               │   ├── RemoteBomb.java
+│               │   ├── BombManager.java
+│               │   ├── BombKick.java       # BONUS B02
+│               │   └── Explosion.java
+│               │
+│               ├── powerup/                # PERSON 1
+│               │   ├── PowerUp.java
+│               │   ├── PowerUpType.java
+│               │   └── PowerUpManager.java
+│               │
+│               ├── map/                    # PERSON 2
+│               │   ├── GameMap.java
+│               │   ├── Tile.java
+│               │   ├── MapLoader.java
+│               │   ├── MapValidator.java
+│               │   ├── EnvironmentManager.java
+│               │   ├── MapMaker.java       # BONUS B03
+│               │   └── block/
+│               │       ├── Block.java
+│               │       ├── IndestructibleBlock.java
+│               │       ├── DestructibleBlock.java
+│               │       └── ReinforcedBlock.java
+│               │
+│               ├── enemy/                  # PERSON 3
+│               │   ├── Enemy.java
+│               │   ├── NormalEnemy.java
+│               │   ├── PatrolEnemy.java
+│               │   ├── ChaseEnemy.java
+│               │   ├── EnemyManager.java
+│               │   └── boss/
+│               │       ├── BossEnemy.java
+│               │       └── SpecificBoss.java
+│               │
+│               ├── engine/                 # PERSON 4
+│               │   ├── GameEngine.java
+│               │   ├── GameLoop.java
+│               │   ├── GameState.java
+│               │   ├── GameTimer.java
+│               │   ├── ScoreManager.java
+│               │   ├── InputHandler.java
+│               │   └── ConcurrencyManager.java
+│               │
+│               ├── view/                   # PERSON 4
+│               │   ├── CLIView.java
+│               │   ├── MenuView.java
+│               │   └── gui/               # BONUS B01
+│               │       ├── GameWindow.java
+│               │       ├── GamePanel.java
+│               │       └── GameRenderer.java
+│               │
+│               ├── multiplayer/            # BONUS B04
+│               │   ├── MultiplayerManager.java
+│               │   └── PlayerInputMapping.java
+│               │
+│               ├── core/                   # PERSON 5
+│               │   ├── GameInitializer.java
+│               │   ├── GameConfig.java
+│               │   ├── GameContext.java
+│               │   └── GameFactory.java
+│               │
+│               ├── common/                 # SHARED
+│               │   ├── Position.java
+│               │   ├── Direction.java
+│               │   ├── GameEntity.java
+│               │   └── GameException.java
+│               │
+│               └── patterns/               # PERSON 5
+│                   └── EventBus.java
+│
+├── config/
+│   ├── maps/
+│   │   └── default-map.txt
+│   └── game.properties
+│
+├── doc/
+│   ├── milestone1/
+│   │   ├── pembagian-tugas.pdf
+│   │   └── class-diagram.pdf
+│   ├── buklet.pdf
+│   └── log-activity.pdf
+│
+├── test/
+│   ├── PlayerTest.java
+│   ├── BombTest.java
+│   ├── MapTest.java
+│   ├── EnemyTest.java
+│   └── GameEngineTest.java
+│
 ├── Makefile
 ├── README.md
 └── .gitignore
 ```
-
-Keterangan PIC:
-- P1: Engine & Game Flow
-- P2: Player, Bomb & Explosion
-- P3: Map, Block & Power-Up
-- P4: Enemy & Boss
-- P5: Integrasi, UI & Config
 
 > Catatan: struktur di atas masih rencana, folder dan file-nya belum ada di repo.
 
