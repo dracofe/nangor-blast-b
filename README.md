@@ -23,7 +23,7 @@ Tipe map kelompok: [ISI TIPE MAP]
 
 ## 3. Cara Kompilasi dan Menjalankan
 
-> Catatan: `Makefile` dan konfigurasi Gradle belum ada di repo. Perintah di bawah adalah target yang direncanakan, sesuaikan kalau isi Makefile berbeda.
+> Catatan: konfigurasi Gradle (`build.gradle`, `settings.gradle`, `gradlew`) belum ada di repo, jadi `make` belum bisa jalan sampai Gradle wrapper ditambahkan.
 
 1. Clone repo dan masuk ke foldernya:
    ```bash
@@ -206,7 +206,7 @@ nangor-blast/
 └── .gitignore
 ```
 
-> Catatan: struktur di atas masih rencana, folder dan file-nya belum ada di repo.
+> Catatan: folder sudah dibuat, tapi file `.java`, `build.gradle`, dan isi `config/` serta `doc/` belum ada.
 
 ## 7. Konsep OOP dan Design Pattern
 
