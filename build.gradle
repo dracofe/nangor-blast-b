@@ -1,0 +1,44 @@
+plugins {
+    id 'application'
+}
+
+group = 'nangorblast'
+version = '1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // TODO: tambah library CLI (JLine / Lanterna) kalau sudah disepakati
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// folder test ada di root project, bukan src/test/java
+sourceSets {
+    test {
+        java {
+            srcDirs = ['test']
+        }
+    }
+}
+
+application {
+    mainClass = 'nangorblast.Main'
+}
+
+run {
+    // supaya input keyboard dari terminal bisa dibaca game
+    standardInput = System.in
+}
+
+test {
+    useJUnitPlatform()
+}
