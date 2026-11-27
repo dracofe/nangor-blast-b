@@ -49,7 +49,6 @@ public abstract class BossEnemy extends Enemy {
     /** The patterns this boss can use */
     protected abstract List<AttackPattern> getPatterns();
 
-    /** Template method: the cycle is the same for every boss, only the patterns differ */
     @Override
     public final void act(double dt, CollisionChecker col, Position playerPos) {
         if (state == BossState.DEFEATED || !isActive()) {

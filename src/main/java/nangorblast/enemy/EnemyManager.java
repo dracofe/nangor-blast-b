@@ -11,7 +11,9 @@ import nangorblast.map.GameMap;
 import nangorblast.player.Player;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.locks.Lock;
 import java.util.logging.Logger;
 
@@ -162,6 +164,32 @@ public class EnemyManager implements Updatable, ExplosionListener {
 
     public BossEnemy getBoss() {
         return boss;
+    }
+
+    /** Tiles the view should draw as boss warning ('!') */
+    public Set<Position> getWarningTiles() {
+        lock.lock();
+        try {
+            if (boss == null || !boss.isActive()) {
+                return new HashSet<Position>();
+            }
+            return boss.getWarningTiles();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Tiles the view should draw as an active boss attack ('~') */
+    public Set<Position> getAttackTiles() {
+        lock.lock();
+        try {
+            if (boss == null || !boss.isActive()) {
+                return new HashSet<Position>();
+            }
+            return boss.getAttackTiles();
+        } finally {
+            lock.unlock();
+        }
     }
 
     public boolean isBossDefeated() {
