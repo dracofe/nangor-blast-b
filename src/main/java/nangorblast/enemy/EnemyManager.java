@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.bomb.Explosion;
+import nangorblast.bomb.ExplosionListener;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
 import nangorblast.engine.ScoreManager;
@@ -13,7 +15,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.logging.Logger;
 
 /** Updates all enemies once per tick while holding the shared game lock */
-public class EnemyManager implements Updatable {
+public class EnemyManager implements Updatable, ExplosionListener {
     private static final Logger LOG = Logger.getLogger(EnemyManager.class.getName());
 
     private GameContext ctx;
@@ -50,7 +52,8 @@ public class EnemyManager implements Updatable {
         }
     }
 
-    // TEMP: GameContext getMap/getPlayer/getEnemies (Person 5)
+    /** Order: move, explosions, player contact, remove dead */
+    // TEMP: GameContext getMap/getPlayer/getEnemies/getExplosions (Person 5)
     protected void tick(double dt) {
         lock.lock();
         try {
@@ -72,9 +75,60 @@ public class EnemyManager implements Updatable {
                     }
                 }
             }
+            for (Explosion ex : ctx.getExplosions()) {
+                applyExplosion(ex);
+            }
             checkPlayerContact();
+            removeDefeated();
         } finally {
             lock.unlock();
+        }
+    }
+
+    // TEMP: ExplosionListener (Person 1)
+    @Override
+    public void onExplosion(Explosion e) {
+        lock.lock();
+        try {
+            applyExplosion(e);
+            removeDefeated();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Each enemy is damaged at most once per explosion */
+    // TEMP: Explosion getAffectedTiles/getBombType/isActive (Person 1)
+    private void applyExplosion(Explosion e) {
+        if (e == null || !e.isActive()) {
+            return;
+        }
+        for (Enemy enemy : ctx.getEnemies()) {
+            if (enemy.isActive() && e.getAffectedTiles().contains(enemy.getPosition())) {
+                int damage = enemy.explosionDamage(e.getBombType());
+                if (damage > 0 && enemy.markHitBy(e)) {
+                    enemy.takeDamage(damage);
+                }
+            }
+        }
+    }
+
+    /** Removes dead enemies, clears their tile and gives their score once */
+    // TEMP: ScoreManager.addScore (Person 4)
+    private void removeDefeated() {
+        List<Enemy> dead = new ArrayList<Enemy>();
+        for (Enemy e : ctx.getEnemies()) {
+            if (!e.isAlive()) {
+                dead.add(e);
+            }
+        }
+        for (Enemy e : dead) {
+            ctx.getEnemies().remove(e);
+            ctx.getMap().setEnemyOccupied(e.getPosition(), false);
+            if (scoreManager != null) {
+                scoreManager.addScore(ctx, e.getScoreValue());
+            }
+            LOG.info(e.getClass().getSimpleName() + " removed, +" + e.getScoreValue() + " points");
         }
     }
 

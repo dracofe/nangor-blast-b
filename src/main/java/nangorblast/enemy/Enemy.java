@@ -1,5 +1,6 @@
 package nangorblast.enemy;
 
+import nangorblast.bomb.BombType;
 import nangorblast.common.GameEntity;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
@@ -91,6 +92,11 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
     protected void onDefeated() {
         setActive(false);
         LOG.info(getClass().getSimpleName() + " defeated at " + position);
+    }
+
+    /** Damage from one explosion, the boss overrides this */
+    public int explosionDamage(BombType type) {
+        return 1;
     }
 
     /** Returns false if this explosion already hit the enemy */
