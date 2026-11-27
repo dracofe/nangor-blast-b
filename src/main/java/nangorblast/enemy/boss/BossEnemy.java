@@ -102,11 +102,11 @@ public abstract class BossEnemy extends Enemy {
     }
 
     protected void startWarning(CollisionChecker col, Position playerPos) {
+        facePlayer(playerPos);
         AttackPattern p = choosePattern(col, playerPos);
         if (p == null) {
             return;
         }
-        facePlayer(playerPos);
         attackPattern = p;
         lastPattern = p;
         currentAttack = p.createAttack(this, col, playerPos);
@@ -234,5 +234,9 @@ public abstract class BossEnemy extends Enemy {
 
     public AttackPattern getLastPattern() {
         return lastPattern;
+    }
+
+    public Random getRandom() {
+        return random;
     }
 }

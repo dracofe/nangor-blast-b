@@ -3,10 +3,13 @@ package nangorblast.enemy;
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
 import nangorblast.core.GameConfig;
+import nangorblast.enemy.boss.BossEnemy;
+import nangorblast.enemy.boss.Leviathan;
 import nangorblast.map.GameMap;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.logging.Logger;
 
 /** Creates enemies and their patrol routes */
@@ -19,20 +22,26 @@ public class EnemyFactory {
 
     private GameConfig config;
     private int chaseCount;
+    private Random random;
 
     public EnemyFactory(GameConfig config) {
-        this(config, DEFAULT_CHASE_COUNT);
+        this(config, DEFAULT_CHASE_COUNT, new Random());
     }
 
     public EnemyFactory(GameConfig config, int chaseCount) {
+        this(config, chaseCount, new Random());
+    }
+
+    public EnemyFactory(GameConfig config, int chaseCount, Random random) {
         if (chaseCount < 0 || chaseCount > NORMAL_ENEMY_COUNT) {
             throw new IllegalArgumentException("chaseCount must be 0.." + NORMAL_ENEMY_COUNT);
         }
         this.config = config;
         this.chaseCount = chaseCount;
+        this.random = random;
     }
 
-    /** The last chaseCount spawns get Chase enemies, the rest get Patrol enemies */
+    /** 5 normal enemies (the last chaseCount ones chase) followed by the boss */
     public List<Enemy> createAll(GameMap map) {
         checkSpawns(map);
         List<Position> spawns = map.getNormalEnemySpawns();
@@ -46,8 +55,13 @@ public class EnemyFactory {
                 enemies.add(createChaseEnemy(spawns.get(i), map));
             }
         }
-        LOG.info("Created " + patrolCount + " patrol and " + chaseCount + " chase enemies");
+        enemies.add(createBoss(map.getBossSpawn()));
+        LOG.info("Created " + patrolCount + " patrol, " + chaseCount + " chase enemies and the boss");
         return enemies;
+    }
+
+    public BossEnemy createBoss(Position spawn) {
+        return new Leviathan(spawn, random);
     }
 
     public NormalEnemy createPatrolEnemy(Position spawn, GameMap map) {
