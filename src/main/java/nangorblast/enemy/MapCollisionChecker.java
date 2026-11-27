@@ -9,13 +9,12 @@ import nangorblast.map.Tile;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter that answers CollisionChecker questions using the real GameMap */
+/** CollisionChecker that uses the real GameMap */
 public class MapCollisionChecker implements CollisionChecker {
     private GameMap map;
     private List<Enemy> enemies;
     private List<Bomb> bombs;
 
-    /** Creates a checker. enemies and bombs may be null (treated as empty). */
     public MapCollisionChecker(GameMap map, List<Enemy> enemies, List<Bomb> bombs) {
         this.map = map;
         if (enemies == null) {
@@ -30,7 +29,7 @@ public class MapCollisionChecker implements CollisionChecker {
         }
     }
 
-    /** Builds a checker from the shared game context. */
+    // TEMP: GameContext getMap/getEnemies/getBombs (Person 5)
     public static MapCollisionChecker of(GameContext ctx) {
         return new MapCollisionChecker(ctx.getMap(), ctx.getEnemies(), ctx.getBombs());
     }
@@ -55,7 +54,7 @@ public class MapCollisionChecker implements CollisionChecker {
         return true;
     }
 
-    /** a gate (OPEN or CLOSED) counts as a Block for boss attacks */
+    /** a gate counts as a Block for boss attacks */
     @Override
     public boolean blocksAttack(Position pos) {
         if (!isInside(pos)) {
@@ -71,6 +70,7 @@ public class MapCollisionChecker implements CollisionChecker {
         return tile.blocksExplosion();
     }
 
+    // TEMP: Bomb (Person 1)
     private boolean hasBombAt(Position pos) {
         for (Bomb bomb : bombs) {
             if (bomb.isActive() && pos.equals(bomb.getPosition())) {

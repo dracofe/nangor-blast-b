@@ -9,10 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
-/**
- * Base class for every enemy (normal enemies and bosses)
- * Movement only uses dt from the game loop: speed s means one step every 1/s seconds
- */
+/** Base class for all enemies. Speed is in tiles per second */
 public abstract class Enemy extends GameEntity implements Damageable, Updatable {
     private static final Logger LOG = Logger.getLogger(Enemy.class.getName());
 
@@ -23,7 +20,6 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
 
     private final List<Object> hitSources = new ArrayList<>();
 
-    /** Creates an enemy at spawn position p. Speed is in tiles per second (0 = never walks) */
     public Enemy(Position p, int health, double speed, int score) {
         super(p);
         this.health = health;
@@ -32,7 +28,7 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         this.moveTimer = secondsPerTile();
     }
 
-    /** Called by the game loop. Gets the player position and a collision checker, then calls act() */
+    // TEMP (Person 4), GameContext.getPlayer() (Person 5)
     @Override
     public void update(GameContext ctx, double dt) {
         if (ctx == null || !isActive()) {
@@ -45,13 +41,11 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         act(dt, MapCollisionChecker.of(ctx), playerPos);
     }
 
-    /** One tick of this enemy's behaviour. playerPos may be null */
+    /** One tick of enemy logic */
     public abstract void act(double dt, CollisionChecker col, Position playerPos);
 
-    /** Character used to draw this enemy on the map */
     public abstract char getSymbol();
 
-    /** Counts down the move timer. Returns true (and restarts the timer) when the enemy may step */
     protected boolean readyToMove(double dt) {
         if (speed <= 0) {
             return false;
@@ -64,7 +58,6 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         return true;
     }
 
-    /** Moves one tile to target if it is adjacent and walkable. Returns true if the enemy moved */
     protected boolean tryMove(Position target, CollisionChecker col) {
         if (target == null) {
             return false;
@@ -80,7 +73,6 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         return true;
     }
 
-    /** Lowers health by amount. Reaching 0 defeats the enemy */
     @Override
     public void takeDamage(int amount) {
         if (!isAlive() || amount <= 0) {
@@ -96,13 +88,12 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         }
     }
 
-    /** Called once when health reaches 0. */
     protected void onDefeated() {
         setActive(false);
         LOG.info(getClass().getSimpleName() + " defeated at " + position);
     }
 
-    /** Remembers that source (an explosion) hit this enemy. Returns false if it already did */
+    /** Returns false if this explosion already hit the enemy */
     public boolean markHitBy(Object source) {
         if (source == null) {
             return false;
@@ -133,7 +124,6 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         return speed;
     }
 
-    /** Seconds needed to walk one tile (0 if the enemy does not walk) */
     protected double secondsPerTile() {
         if (speed > 0) {
             return 1.0 / speed;

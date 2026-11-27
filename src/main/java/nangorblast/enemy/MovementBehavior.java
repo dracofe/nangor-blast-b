@@ -2,9 +2,9 @@ package nangorblast.enemy;
 
 import nangorblast.common.Position;
 
-/** Strategy that decides where a normal enemy walks next */
+/** Decides where a normal enemy moves next */
 public interface MovementBehavior {
 
-    /** Returns the adjacent tile to step onto, or null to stay. playerPos may be null */
+    /** Returns the next tile, or null to stay */
     Position nextPosition(NormalEnemy self, CollisionChecker col, Position playerPos);
 }

@@ -12,7 +12,6 @@ import java.util.logging.Logger;
 public class EnemyFactory {
     private static final Logger LOG = Logger.getLogger(EnemyFactory.class.getName());
 
-    /** How many tiles a patrol may go on each side of the spawn */
     public static final int PATROL_REACH = 3;
 
     private GameConfig config;
@@ -21,11 +20,7 @@ public class EnemyFactory {
         this.config = config;
     }
 
-    /**
-     * Builds a straight patrol route through spawn
-     * Counts free tiles (up to 3) on each side horizontally and vertically and keeps the longer axis
-     * A tie goes to horizontal. If nothing is free the route is only the spawn (the enemy stands still)
-     */
+    /** Straight route through spawn on the longer free axis (max 3 tiles each side) */
     public List<Position> buildPatrolRoute(Position spawn, CollisionChecker col) {
         int left = countFreeTiles(spawn, Direction.LEFT, col);
         int right = countFreeTiles(spawn, Direction.RIGHT, col);

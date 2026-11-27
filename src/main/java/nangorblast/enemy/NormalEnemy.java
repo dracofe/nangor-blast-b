@@ -2,7 +2,7 @@ package nangorblast.enemy;
 
 import nangorblast.common.Position;
 
-/** A normal enemy: 1 health, 100 points, moves using a MovementBehavior (Patrol or Chase) */
+/** Normal enemy that moves using a MovementBehavior */
 public class NormalEnemy extends Enemy {
     public static final int HEALTH = 1;
     public static final int SCORE = 100;
@@ -10,13 +10,11 @@ public class NormalEnemy extends Enemy {
 
     private MovementBehavior behavior;
 
-    /** Creates a normal enemy. speed is in tiles per second */
     public NormalEnemy(Position spawn, double speed, MovementBehavior behavior) {
         super(spawn, HEALTH, speed, SCORE);
         this.behavior = behavior;
     }
 
-    /** Asks the behavior for the next tile once the move timer is ready, then tries to step there */
     @Override
     public void act(double dt, CollisionChecker col, Position playerPos) {
         if (!isActive() || behavior == null) {

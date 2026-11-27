@@ -5,16 +5,12 @@ import nangorblast.common.Position;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Walks back and forth (ping-pong) along a straight list of waypoints
- * If the next waypoint is blocked the enemy turns around; if both sides are blocked it waits
- */
+/** Walks back and forth along the waypoints, turns around when blocked */
 public class PatrolBehavior implements MovementBehavior {
     private List<Position> waypoints;
     private int index;
     private boolean forward;
 
-    /** Creates a patrol over the given waypoints (neighbouring waypoints must be adjacent tiles) */
     public PatrolBehavior(List<Position> waypoints) {
         this.waypoints = new ArrayList<Position>();
         if (waypoints != null) {
@@ -43,7 +39,6 @@ public class PatrolBehavior implements MovementBehavior {
         return target;
     }
 
-    /** The waypoint the enemy was last standing on */
     public Position currentWaypoint() {
         if (waypoints.isEmpty()) {
             return null;
@@ -51,7 +46,6 @@ public class PatrolBehavior implements MovementBehavior {
         return waypoints.get(index);
     }
 
-    /** The waypoint closest to from (Manhattan distance, first one wins a tie) */
     public Position nearestWaypoint(Position from) {
         Position best = null;
         int bestDistance = Integer.MAX_VALUE;
@@ -65,7 +59,6 @@ public class PatrolBehavior implements MovementBehavior {
         return best;
     }
 
-    /** A copy of the route */
     public List<Position> getWaypoints() {
         return new ArrayList<Position>(waypoints);
     }
