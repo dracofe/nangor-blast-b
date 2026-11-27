@@ -4,6 +4,7 @@ import nangorblast.bomb.Explosion;
 import nangorblast.bomb.ExplosionListener;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
+import nangorblast.enemy.boss.BossEnemy;
 import nangorblast.engine.ScoreManager;
 import nangorblast.engine.Updatable;
 import nangorblast.map.GameMap;
@@ -21,6 +22,7 @@ public class EnemyManager implements Updatable, ExplosionListener {
     private GameContext ctx;
     private Lock lock;
     private ScoreManager scoreManager;
+    private BossEnemy boss;
 
     // TEMP: GameContext (Person 5), ScoreManager (Person 4)
     public EnemyManager(GameContext ctx, Lock lock, ScoreManager sm) {
@@ -41,6 +43,9 @@ public class EnemyManager implements Updatable, ExplosionListener {
         try {
             ctx.getEnemies().add(enemy);
             ctx.getMap().setEnemyOccupied(enemy.getPosition(), true);
+            if (enemy instanceof BossEnemy) {
+                boss = (BossEnemy) enemy;
+            }
         } finally {
             lock.unlock();
         }
@@ -52,7 +57,7 @@ public class EnemyManager implements Updatable, ExplosionListener {
         }
     }
 
-    /** Order: move, explosions, player contact, remove dead */
+    /** Order: move or attack, explosions, player hits, remove dead */
     // TEMP: GameContext getMap/getPlayer/getEnemies/getExplosions (Person 5)
     protected void tick(double dt) {
         lock.lock();
@@ -132,8 +137,14 @@ public class EnemyManager implements Updatable, ExplosionListener {
         }
     }
 
+    /** Touching an enemy or being hit by a boss attack costs at most one life per tick */
     // TEMP: Player.takeDamage() (Person 1)
     private void checkPlayerContact() {
+        boolean hit = false;
+        if (boss != null && boss.pollPlayerHit()) {
+            LOG.info("Boss attack hit the player");
+            hit = true;
+        }
         Player player = ctx.getPlayer();
         if (player == null) {
             return;
@@ -141,10 +152,20 @@ public class EnemyManager implements Updatable, ExplosionListener {
         for (Enemy e : ctx.getEnemies()) {
             if (e.isActive() && e.getPosition().equals(player.getPosition())) {
                 LOG.info(e.getClass().getSimpleName() + " touched the player at " + player.getPosition());
-                player.takeDamage();
-                return;
+                hit = true;
             }
         }
+        if (hit) {
+            player.takeDamage();
+        }
+    }
+
+    public BossEnemy getBoss() {
+        return boss;
+    }
+
+    public boolean isBossDefeated() {
+        return boss != null && !boss.isAlive();
     }
 
     /** True when no enemy (boss included) is still active */
