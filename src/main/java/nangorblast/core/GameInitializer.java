@@ -18,22 +18,14 @@ import nangorblast.player.Player;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Logger;
 
-/**
- * F00 Game Initialization: memuat map dari config, membuat player dan semua enemy di posisi spawn,
- * memeriksa kondisi awal, lalu menyerahkan {@link GameContext} yang siap dijalankan game loop.
- *
- * Restart memuat ulang map dari file dan membangun GameContext baru. Cara ini dipilih karena
- * GameMap.reset() tidak bisa mengembalikan semua isi tile (power-up yang sudah keluar, gate, dsb.),
- * sedangkan file map selalu berisi kondisi awal yang benar.
- */
 public class GameInitializer {
     private static final Logger LOG = Logger.getLogger(GameInitializer.class.getName());
 
-    /** 5 normal enemy + 1 boss. */
     public static final int EXPECTED_ENEMY_COUNT = EnemyFactory.NORMAL_ENEMY_COUNT + 1;
 
     private final GameConfig config;
@@ -47,7 +39,6 @@ public class GameInitializer {
         this(config, new MapLoader(), new EnemyFactory(config), new EventBus());
     }
 
-    /** Dependency di-inject supaya bisa diganti di test (misal EnemyFactory dengan Random ber-seed). */
     public GameInitializer(GameConfig config, MapLoader mapLoader, EnemyFactory enemyFactory, EventBus eventBus) {
         if (config == null || mapLoader == null || enemyFactory == null || eventBus == null) {
             throw new IllegalArgumentException("Semua dependency GameInitializer wajib diisi");
@@ -58,21 +49,14 @@ public class GameInitializer {
         this.eventBus = eventBus;
     }
 
-    /** Start pertama. Memanggilnya lagi sama dengan restart, tapi event-nya ditandai bukan restart. */
     public GameContext initialize() {
         return build(false);
     }
 
-    /**
-     * Membuang sesi lama dan membuat sesi baru dari map dan config yang sama.
-     * Kalau restart gagal (misal file map dihapus saat game jalan), sesi lama tetap tersimpan
-     * di {@link #getCurrent()} dan exception dilempar ke pemanggil.
-     */
     public GameContext restart() {
         return build(current != null);
     }
 
-    /** Sesi terakhir yang berhasil dibuat, atau null kalau belum pernah. */
     public GameContext getCurrent() {
         return current;
     }
@@ -86,7 +70,7 @@ public class GameInitializer {
     }
 
     private GameContext build(boolean isRestart) {
-        LOG.info((isRestart ? "Restart" : "Inisialisasi") + " game dengan " + config);
+        LOG.info(() -> (isRestart ? "Restart" : "Inisialisasi") + " game dengan " + config);
 
         GameMap map = loadMap();
         Player player = createPlayer(map);
@@ -100,7 +84,7 @@ public class GameInitializer {
 
         current = ctx;
         eventBus.publish(new GameInitializedEvent(ctx, isRestart));
-        LOG.info("Game siap: player di " + player.getPosition() + ", " + ctx.getEnemies().size() + " enemy");
+        LOG.info(() -> "Game siap: player di " + player.getPosition() + ", " + ctx.getEnemies().size() + " enemy");
         return ctx;
     }
 
@@ -109,7 +93,6 @@ public class GameInitializer {
         try {
             return mapLoader.loadFromFile(path);
         } catch (GameException e) {
-            // MapLoadException (file/format) dan InvalidMapException (aturan map) sama-sama GameException
             throw new GameInitializationException("Map '" + path + "' gagal dimuat: " + e.getMessage(), e);
         }
     }
@@ -136,10 +119,6 @@ public class GameInitializer {
         ctx.setEnemyManager(manager);
     }
 
-    /**
-     * Pemeriksaan setelah semua objek dibuat. MapValidator sudah memeriksa isi file map;
-     * yang dicek di sini adalah hasil gabungan modul (player, enemy, skor) sebelum game loop mulai.
-     */
     List<String> checkInitialState(GameContext ctx) {
         List<String> errors = new ArrayList<>();
         GameMap map = ctx.getMap();
@@ -154,7 +133,7 @@ public class GameInitializer {
             if (player.getLives() != config.getPlayerLives()) {
                 errors.add("nyawa player " + player.getLives() + ", seharusnya " + config.getPlayerLives());
             }
-            if (!map.getPlayerSpawn().equals(player.getPosition())) {
+            if (!Objects.equals(map.getPlayerSpawn(), player.getPosition())) {
                 errors.add("player di " + player.getPosition() + ", bukan di spawn " + map.getPlayerSpawn());
             }
         }
@@ -184,8 +163,11 @@ public class GameInitializer {
             errors.add("jumlah boss " + bossCount + ", seharusnya 1");
         }
 
-        if (ctx.getScoreManager().getScore() != 0) {
-            errors.add("skor awal " + ctx.getScoreManager().getScore() + ", seharusnya 0");
+        if (ctx.getScore() != 0) {
+            errors.add("skor awal " + ctx.getScore() + ", seharusnya 0");
+        }
+        if (ctx.getRemainingTime() != config.getTimeLimitSec()) {
+            errors.add("sisa waktu " + ctx.getRemainingTime() + ", seharusnya " + config.getTimeLimitSec());
         }
         if (!ctx.getBombs().isEmpty() || !ctx.getExplosions().isEmpty()) {
             errors.add("masih ada bomb atau ledakan dari sesi sebelumnya");

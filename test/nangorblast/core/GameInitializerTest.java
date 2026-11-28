@@ -35,7 +35,8 @@ class GameInitializerTest {
 
     @Test
     void initializePlacesEverythingAtSpawn() throws IOException {
-        GameContext ctx = initializerFor(TestMaps.VALID, "player.lives=4\n").initialize();
+        GameInitializer init = initializerFor(TestMaps.VALID, "player.lives=4\ngame.timeLimitSec=90\n");
+        GameContext ctx = init.initialize();
 
         assertEquals(new Position(1, 1), ctx.getPlayer().getPosition());
         assertEquals(4, ctx.getPlayer().getLives());
@@ -48,7 +49,8 @@ class GameInitializerTest {
             assertTrue(ctx.getMap().getTile(e.getPosition()).hasEnemy(), "tile enemy harus ditandai: " + e.getPosition());
         }
 
-        assertEquals(0, ctx.getScoreManager().getScore());
+        assertEquals(0, ctx.getScore());
+        assertEquals(init.getConfig().getTimeLimitSec(), ctx.getRemainingTime());
         assertNotNull(ctx.getEnemyManager());
         assertSame(ctx.getEnemyManager().getBoss(), ctx.getEnemies().get(ctx.getEnemies().size() - 1));
     }
@@ -58,9 +60,9 @@ class GameInitializerTest {
         GameInitializer init = initializerFor(TestMaps.VALID, "");
         GameContext first = init.initialize();
 
-        // ubah state sesi pertama seolah game sudah berjalan
         first.getPlayer().takeDamage();
-        first.getScoreManager().addScore(first, 100);
+        first.setScore(100);
+        first.setRemainingTime(10);
         first.getEnemies().get(0).takeDamage(99);
 
         GameContext second = init.restart();
@@ -69,7 +71,8 @@ class GameInitializerTest {
         assertNotSame(first.getMap(), second.getMap());
         assertSame(second, init.getCurrent());
         assertEquals(init.getConfig().getPlayerLives(), second.getPlayer().getLives());
-        assertEquals(0, second.getScoreManager().getScore());
+        assertEquals(0, second.getScore());
+        assertEquals(init.getConfig().getTimeLimitSec(), second.getRemainingTime());
         assertTrue(second.getEnemies().stream().allMatch(Enemy::isAlive));
     }
 
@@ -135,15 +138,16 @@ class GameInitializerTest {
 
         ctx.getPlayer().takeDamage();
         ctx.getEnemies().remove(0);
+        ctx.setScore(5);
 
         List<String> errors = init.checkInitialState(ctx);
         assertTrue(errors.stream().anyMatch(s -> s.contains("nyawa")), errors.toString());
         assertTrue(errors.stream().anyMatch(s -> s.contains("jumlah enemy")), errors.toString());
+        assertTrue(errors.stream().anyMatch(s -> s.contains("skor awal")), errors.toString());
     }
 
     @Test
     void shippedDefaultMapInitializes() {
-        // config/maps/default-map.txt di repo harus selalu lolos F00
         GameContext ctx = new GameInitializer(GameConfig.load()).initialize();
         assertEquals(GameInitializer.EXPECTED_ENEMY_COUNT, ctx.getEnemies().size());
     }

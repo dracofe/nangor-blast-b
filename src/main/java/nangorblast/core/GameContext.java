@@ -13,13 +13,6 @@ import java.util.List;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * State satu sesi permainan: map, player, enemy, bomb, ledakan, skor, dan lock bersama.
- * Dibuat oleh {@link GameInitializer}; restart membuat GameContext baru, bukan mereset yang lama.
- *
- * List di sini mutable dan tidak thread-safe sendiri. Thread yang membaca atau mengubahnya
- * harus memegang {@link #getLock()}, sama seperti yang dilakukan EnemyManager.
- */
 public class GameContext {
     private final GameConfig config;
     private final GameMap map;
@@ -32,10 +25,11 @@ public class GameContext {
     private final List<Explosion> explosions = new ArrayList<>();
 
     private EnemyManager enemyManager;
+    private int score;
+    private int remainingTime;
 
-    /** Dipakai test modul lain yang cuma butuh map dan player. */
     public GameContext(GameMap map, Player player) {
-        this(new GameConfig(), map, player, new ScoreManager(), new ReentrantLock());
+        this(GameConfig.defaults(), map, player, new ScoreManager(), new ReentrantLock());
     }
 
     public GameContext(GameConfig config, GameMap map, Player player, ScoreManager scoreManager, Lock lock) {
@@ -47,6 +41,8 @@ public class GameContext {
         this.player = player;
         this.scoreManager = scoreManager;
         this.lock = lock;
+        this.score = 0;
+        this.remainingTime = config.getTimeLimitSec();
     }
 
     public GameConfig getConfig() {
@@ -65,7 +61,6 @@ public class GameContext {
         return scoreManager;
     }
 
-    /** Lock bersama untuk game loop, EnemyManager, dan modul lain yang mengubah state. */
     public Lock getLock() {
         return lock;
     }
@@ -82,12 +77,30 @@ public class GameContext {
         return explosions;
     }
 
-    /** Null sampai GameInitializer selesai memasang enemy. */
     public EnemyManager getEnemyManager() {
         return enemyManager;
     }
 
     void setEnemyManager(EnemyManager enemyManager) {
         this.enemyManager = enemyManager;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        if (score < 0) {
+            throw new IllegalArgumentException("score tidak boleh negatif");
+        }
+        this.score = score;
+    }
+
+    public int getRemainingTime() {
+        return remainingTime;
+    }
+
+    public void setRemainingTime(int remainingTime) {
+        this.remainingTime = Math.max(0, remainingTime);
     }
 }

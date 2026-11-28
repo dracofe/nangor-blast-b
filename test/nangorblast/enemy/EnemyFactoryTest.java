@@ -12,7 +12,6 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Test integrasi spawn enemy (modul Person 3) yang dipakai F00. */
 class EnemyFactoryTest {
 
     @Test

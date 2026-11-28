@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Test integrasi pemuatan map (modul Person 2) dari sisi kebutuhan F00. */
 class MapLoaderTest {
     private final MapLoader loader = new MapLoader();
 
