@@ -5,10 +5,11 @@ plugins {
 group = 'nangorblast'
 version = '1.0'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
+// target Java 17, tapi bisa di-build pakai JDK apa pun versi 17 ke atas
+// (toolchain dihapus karena memaksa semua anggota install JDK 17 persis)
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
 }
 
 repositories {

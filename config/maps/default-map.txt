@@ -1,0 +1,13 @@
+; Map default Nangor Blast (Blue Resort: Water, Switch, Gate)
+; Dibuat untuk F00 supaya game bisa diinisialisasi. Person 2 bebas mengganti desainnya,
+; asal tetap lolos MapValidator (14x10, 1 P, 5 E, 1 B, 1 X, ada jalur P->B dan P->X).
+##############
+#P..D...DE.W.#
+#.#D#.#.#D#W.#
+#..E..D..E...#
+#D#.#S#.#.#.D#
+#..D..G..D.E.#
+#.#.#D#.#.#.##
+#.E.D..W..D..#
+#.#D#.#W#.#BX#
+##############
