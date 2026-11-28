@@ -8,14 +8,6 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Observer (publish-subscribe) berbasis tipe event. Modul cukup kenal EventBus dan kelas event,
- * tidak perlu saling memegang referensi.
- *
- * Aman dipanggil dari beberapa thread: daftar listener pakai CopyOnWriteArrayList, jadi listener
- * boleh subscribe atau unsubscribe saat event sedang dikirim. Listener yang melempar exception
- * dicatat ke log dan tidak menghentikan listener lain.
- */
 public class EventBus {
     private static final Logger LOG = Logger.getLogger(EventBus.class.getName());
 
@@ -33,10 +25,6 @@ public class EventBus {
         return list != null && list.remove(listener);
     }
 
-    /**
-     * Mengirim event ke listener yang terdaftar untuk kelas event itu persis
-     * (bukan superclass-nya). Mengembalikan jumlah listener yang dipanggil.
-     */
     @SuppressWarnings("unchecked")
     public <T> int publish(T event) {
         if (event == null) {

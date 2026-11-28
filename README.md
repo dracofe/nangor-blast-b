@@ -156,7 +156,11 @@ nangor-blast-b/
 
 ### Antarmuka antarmodul
 
-Semua modul berbagi satu `GameContext` per sesi. `GameInitializer.initialize()` dan `restart()` mengembalikan `GameContext` yang sudah berisi map, player di spawn, 5 normal enemy dan 1 boss (dipasang lewat `EnemyManager`), `ScoreManager` dengan skor 0, serta `Lock` bersama. Thread yang membaca atau mengubah list di `GameContext` harus memegang `getLock()`.
+Semua modul berbagi satu `GameContext` per sesi. `GameInitializer.initialize()` dan `restart()` mengembalikan `GameContext` yang sudah berisi map, player di spawn, 5 normal enemy dan 1 boss (dipasang lewat `EnemyManager`), `ScoreManager`, skor 0 (`getScore`/`setScore`), sisa waktu sebesar `timeLimitSec` (`getRemainingTime`/`setRemainingTime`), serta `Lock` bersama. Thread yang membaca atau mengubah list di `GameContext` harus memegang `getLock()`.
+
+Sesuai class diagram, skor dan sisa waktu disimpan di `GameContext`. `ScoreManager.addScore(ctx, points)` nantinya mengubah skor lewat `ctx.setScore(...)`. `GameState` (`getState`/`setState`) akan ditambahkan ke `GameContext` setelah enum-nya dibuat di modul Engine.
+
+Key di `config/game.properties`: `player.lives`, `player.maxBombs`, `player.bombRange`, `game.timeLimitSec`, `game.tickRateMs`, `map.path`.
 
 Kelas stub (Player, Bomb, Explosion, ExplosionListener, ScoreManager, Updatable) sudah dipakai modul lain. Saat menggantinya dengan implementasi asli, signature berikut harus tetap ada:
 

@@ -1,4 +1,5 @@
 package nangorblast.core;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,28 +8,41 @@ import java.util.Properties;
 public class GameConfig {
     public static final String DEFAULT_PATH = "config/game.properties";
     private static final int DEFAULT_LIVES = 3;
-    private static final int DEFAULT_BOMB_COUNT = 1;
+    private static final int DEFAULT_MAX_BOMBS = 1;
     private static final int DEFAULT_BOMB_RANGE = 1;
-    private static final int DEFAULT_TIME_LIMIT = 300; 
+    private static final int DEFAULT_TIME_LIMIT_SEC = 300;
+    private static final int DEFAULT_TICK_RATE_MS = 100;
     private static final String DEFAULT_MAP_PATH = "config/maps/default-map.txt";
+
     private int playerLives;
-    private int bombCount;
+    private int maxBombs;
     private int bombRange;
-    private int timeLimit;
+    private int timeLimitSec;
+    private int tickRateMs;
     private String mapPath;
 
-    public GameConfig(){
+    public GameConfig() {
         playerLives = DEFAULT_LIVES;
-        bombCount = DEFAULT_BOMB_COUNT;
+        maxBombs = DEFAULT_MAX_BOMBS;
         bombRange = DEFAULT_BOMB_RANGE;
-        timeLimit = DEFAULT_TIME_LIMIT;
+        timeLimitSec = DEFAULT_TIME_LIMIT_SEC;
+        tickRateMs = DEFAULT_TICK_RATE_MS;
         mapPath = DEFAULT_MAP_PATH;
     }
-    public static GameConfig load(String path){
+
+    public static GameConfig defaults() {
+        return new GameConfig();
+    }
+
+    public static GameConfig load() {
+        return load(DEFAULT_PATH);
+    }
+
+    public static GameConfig load(String path) {
         GameConfig config = new GameConfig();
         Properties props = new Properties();
 
-        try (InputStream input = new FileInputStream(path)){
+        try (InputStream input = new FileInputStream(path)) {
             props.load(input);
         } catch (IOException e) {
             System.out.println("[WARN] File config " + path + " tidak bisa dibaca, pakai nilai default.");
@@ -36,22 +50,20 @@ public class GameConfig {
         }
 
         config.playerLives = readInt(props, "player.lives", DEFAULT_LIVES);
-        config.bombCount = readInt(props, "player.bombCount", DEFAULT_BOMB_COUNT);
+        config.maxBombs = readInt(props, "player.maxBombs", DEFAULT_MAX_BOMBS);
         config.bombRange = readInt(props, "player.bombRange", DEFAULT_BOMB_RANGE);
-        config.timeLimit = readInt(props, "game.timeLimit", DEFAULT_TIME_LIMIT);
+        config.timeLimitSec = readInt(props, "game.timeLimitSec", DEFAULT_TIME_LIMIT_SEC);
+        config.tickRateMs = readInt(props, "game.tickRateMs", DEFAULT_TICK_RATE_MS);
 
         String map = props.getProperty("map.path");
-        if (map != null && !map.trim().isEmpty()){
+        if (map != null && !map.trim().isEmpty()) {
             config.mapPath = map.trim();
         }
 
         return config;
     }
 
-    public static GameConfig load() {
-        return load(DEFAULT_PATH);
-    }
-    private static int readInt(Properties props, String key, int defaultValue){
+    private static int readInt(Properties props, String key, int defaultValue) {
         String value = props.getProperty(key);
         if (value == null) {
             return defaultValue;
@@ -70,19 +82,26 @@ public class GameConfig {
         }
     }
 
-    public int getPlayerLives(){
+    public int getPlayerLives() {
         return playerLives;
     }
-    public int getBombCount(){
-        return bombCount;
+
+    public int getMaxBombs() {
+        return maxBombs;
     }
 
-    public int getBombRange(){
+    public int getBombRange() {
         return bombRange;
     }
-    public int getTimeLimit() {
-        return timeLimit;
+
+    public int getTimeLimitSec() {
+        return timeLimitSec;
     }
+
+    public int getTickRateMs() {
+        return tickRateMs;
+    }
+
     public String getMapPath() {
         return mapPath;
     }
@@ -90,9 +109,10 @@ public class GameConfig {
     @Override
     public String toString() {
         return "GameConfig{lives=" + playerLives
-                + ", bombCount=" + bombCount
+                + ", maxBombs=" + maxBombs
                 + ", bombRange=" + bombRange
-                + ", timeLimit=" + timeLimit
+                + ", timeLimitSec=" + timeLimitSec
+                + ", tickRateMs=" + tickRateMs
                 + ", mapPath=" + mapPath + "}";
     }
 }

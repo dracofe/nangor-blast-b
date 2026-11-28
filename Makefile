@@ -1,7 +1,3 @@
-# Makefile Nangor Blast
-# Kalau gradlew sudah ada, semua perintah lewat Gradle.
-# Kalau belum, fallback compile manual pakai javac.
-
 MAIN     := nangorblast.Main
 SRC_DIR  := src/main/java
 OUT_DIR  := build/classes

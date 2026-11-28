@@ -22,31 +22,33 @@ class GameConfigTest {
 
     @Test
     void readsAllValuesFromFile() throws IOException {
-        GameConfig c = loadFrom("player.lives=5\nplayer.bombCount=2\nplayer.bombRange=3\n"
-                + "game.timeLimit=120\nmap.path=maps/x.txt\n");
+        GameConfig c = loadFrom("player.lives=5\nplayer.maxBombs=2\nplayer.bombRange=3\n"
+                + "game.timeLimitSec=120\ngame.tickRateMs=50\nmap.path=maps/x.txt\n");
         assertEquals(5, c.getPlayerLives());
-        assertEquals(2, c.getBombCount());
+        assertEquals(2, c.getMaxBombs());
         assertEquals(3, c.getBombRange());
-        assertEquals(120, c.getTimeLimit());
+        assertEquals(120, c.getTimeLimitSec());
+        assertEquals(50, c.getTickRateMs());
         assertEquals("maps/x.txt", c.getMapPath());
     }
 
     @Test
     void missingFileFallsBackToDefaults() {
         GameConfig c = GameConfig.load(dir.resolve("tidak-ada.properties").toString());
-        GameConfig defaults = new GameConfig();
+        GameConfig defaults = GameConfig.defaults();
         assertEquals(defaults.getPlayerLives(), c.getPlayerLives());
         assertEquals(defaults.getMapPath(), c.getMapPath());
     }
 
     @Test
     void invalidNumbersFallBackPerKey() throws IOException {
-        GameConfig c = loadFrom("player.lives=abc\nplayer.bombCount=-1\nplayer.bombRange=0\ngame.timeLimit=60\n");
-        GameConfig defaults = new GameConfig();
+        GameConfig c = loadFrom("player.lives=abc\nplayer.maxBombs=-1\nplayer.bombRange=0\ngame.timeLimitSec=60\ngame.tickRateMs=x\n");
+        GameConfig defaults = GameConfig.defaults();
         assertEquals(defaults.getPlayerLives(), c.getPlayerLives());
-        assertEquals(defaults.getBombCount(), c.getBombCount());
+        assertEquals(defaults.getMaxBombs(), c.getMaxBombs());
+        assertEquals(defaults.getTickRateMs(), c.getTickRateMs());
         assertEquals(defaults.getBombRange(), c.getBombRange());
-        assertEquals(60, c.getTimeLimit());
+        assertEquals(60, c.getTimeLimitSec());
     }
 
     @Test
@@ -57,7 +59,6 @@ class GameConfigTest {
 
     @Test
     void shippedConfigFileLoads() {
-        // config/game.properties di repo harus selalu bisa dibaca (test dijalankan dari root project)
         GameConfig c = GameConfig.load();
         assertEquals("config/maps/default-map.txt", c.getMapPath());
     }
