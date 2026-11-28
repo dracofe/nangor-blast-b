@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.common.Position;
 
 import java.util.ArrayList;
@@ -78,7 +80,7 @@ public class PatrolBehavior implements MovementBehavior {
             return null;
         }
         Position p = waypoints.get(next);
-        if (!col.isWalkableForEnemy(p)) {
+        if (!col.isWalkable(p)) {
             return null;
         }
         return p;

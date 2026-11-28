@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.common.Position;
 
 /** Normal enemy that moves using a MovementBehavior */

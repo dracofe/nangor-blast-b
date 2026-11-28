@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.common.Position;
 
 /** Decides where a normal enemy moves next */

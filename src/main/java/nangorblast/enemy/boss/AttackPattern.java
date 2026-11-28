@@ -2,7 +2,7 @@ package nangorblast.enemy.boss;
 
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,7 +43,7 @@ public abstract class AttackPattern {
         for (int dy = -radius; dy <= radius; dy++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 Position p = c.move(dx, dy);
-                if (!p.equals(c) && col.isInside(p) && !col.blocksAttack(p)) {
+                if (!p.equals(c) && col.isInBounds(p) && !col.blocksExplosion(p)) {
                     result.add(p);
                 }
             }
@@ -57,7 +57,7 @@ public abstract class AttackPattern {
         Position p = from;
         for (int i = 0; i < len; i++) {
             p = p.move(d);
-            if (col.blocksAttack(p)) {
+            if (col.blocksExplosion(p)) {
                 break;
             }
             result.add(p);
@@ -69,9 +69,9 @@ public abstract class AttackPattern {
     protected Set<Position> row(int y, CollisionChecker col) {
         Set<Position> result = new HashSet<Position>();
         int x = 0;
-        while (col.isInside(new Position(x, y))) {
+        while (col.isInBounds(new Position(x, y))) {
             Position p = new Position(x, y);
-            if (!col.blocksAttack(p)) {
+            if (!col.blocksExplosion(p)) {
                 result.add(p);
             }
             x++;
@@ -83,9 +83,9 @@ public abstract class AttackPattern {
     protected Set<Position> column(int x, CollisionChecker col) {
         Set<Position> result = new HashSet<Position>();
         int y = 0;
-        while (col.isInside(new Position(x, y))) {
+        while (col.isInBounds(new Position(x, y))) {
             Position p = new Position(x, y);
-            if (!col.blocksAttack(p)) {
+            if (!col.blocksExplosion(p)) {
                 result.add(p);
             }
             y++;
@@ -107,7 +107,7 @@ public abstract class AttackPattern {
             } else {
                 p = p.move(Direction.UP);
             }
-            if (col.blocksAttack(p)) {
+            if (col.blocksExplosion(p)) {
                 break;
             }
             result.add(p);

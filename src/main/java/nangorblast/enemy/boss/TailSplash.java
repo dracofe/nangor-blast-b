@@ -1,7 +1,7 @@
 package nangorblast.enemy.boss;
 
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 
 /** Hits the 8 tiles around the boss, makes the boss vulnerable */
 public class TailSplash extends AttackPattern {

@@ -69,7 +69,7 @@ public class EnemyManager implements Updatable, ExplosionListener {
             if (ctx.getPlayer() != null) {
                 playerPos = ctx.getPlayer().getPosition();
             }
-            MapCollisionChecker col = MapCollisionChecker.of(ctx);
+            EnemyCollisionChecker col = EnemyCollisionChecker.of(ctx);
 
             for (Enemy e : ctx.getEnemies()) {
                 if (e.isActive()) {

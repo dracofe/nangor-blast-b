@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
 import nangorblast.core.GameConfig;
@@ -65,7 +67,7 @@ public class EnemyFactory {
     }
 
     public NormalEnemy createPatrolEnemy(Position spawn, GameMap map) {
-        return createPatrolEnemy(spawn, new MapCollisionChecker(map, null, null));
+        return createPatrolEnemy(spawn, new EnemyCollisionChecker(map, null, null));
     }
 
     public NormalEnemy createPatrolEnemy(Position spawn, CollisionChecker col) {
@@ -74,7 +76,7 @@ public class EnemyFactory {
     }
 
     public NormalEnemy createChaseEnemy(Position spawn, GameMap map) {
-        return createChaseEnemy(spawn, new MapCollisionChecker(map, null, null));
+        return createChaseEnemy(spawn, new EnemyCollisionChecker(map, null, null));
     }
 
     public NormalEnemy createChaseEnemy(Position spawn, CollisionChecker col) {
@@ -129,7 +131,7 @@ public class EnemyFactory {
         Position p = from;
         while (count < PATROL_REACH) {
             p = p.move(dir);
-            if (!col.isWalkableForEnemy(p)) {
+            if (!col.isWalkable(p)) {
                 break;
             }
             count++;

@@ -1,7 +1,7 @@
 package nangorblast.enemy.boss;
 
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 
 import java.util.Set;
 

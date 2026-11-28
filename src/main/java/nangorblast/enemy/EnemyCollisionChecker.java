@@ -4,18 +4,23 @@ import nangorblast.bomb.Bomb;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
 import nangorblast.map.GameMap;
+import nangorblast.map.MapCollisionChecker;
 import nangorblast.map.Tile;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** CollisionChecker that uses the real GameMap */
-public class MapCollisionChecker implements CollisionChecker {
-    private GameMap map;
-    private List<Enemy> enemies;
-    private List<Bomb> bombs;
+/**
+ * Enemy-specific collision rules on top of the shared map adapter.
+ * Adds bomb and enemy occupancy checks for movement, and treats any gate as a wall for boss attacks.
+ */
+public class EnemyCollisionChecker extends MapCollisionChecker {
+    private final GameMap map;
+    private final List<Enemy> enemies;
+    private final List<Bomb> bombs;
 
-    public MapCollisionChecker(GameMap map, List<Enemy> enemies, List<Bomb> bombs) {
+    public EnemyCollisionChecker(GameMap map, List<Enemy> enemies, List<Bomb> bombs) {
+        super(map);
         this.map = map;
         if (enemies == null) {
             this.enemies = new ArrayList<Enemy>();
@@ -30,18 +35,13 @@ public class MapCollisionChecker implements CollisionChecker {
     }
 
     // TEMP: GameContext getMap/getEnemies/getBombs (Person 5)
-    public static MapCollisionChecker of(GameContext ctx) {
-        return new MapCollisionChecker(ctx.getMap(), ctx.getEnemies(), ctx.getBombs());
+    public static EnemyCollisionChecker of(GameContext ctx) {
+        return new EnemyCollisionChecker(ctx.getMap(), ctx.getEnemies(), ctx.getBombs());
     }
 
     @Override
-    public boolean isInside(Position pos) {
-        return map.isValidCoordinate(pos);
-    }
-
-    @Override
-    public boolean isWalkableForEnemy(Position pos) {
-        if (!isInside(pos)) {
+    public boolean isWalkable(Position pos) {
+        if (!isInBounds(pos)) {
             return false;
         }
         Tile tile = map.getTile(pos);
@@ -54,10 +54,10 @@ public class MapCollisionChecker implements CollisionChecker {
         return true;
     }
 
-    /** a gate counts as a Block for boss attacks */
+    /** A gate counts as a Block for boss attacks */
     @Override
-    public boolean blocksAttack(Position pos) {
-        if (!isInside(pos)) {
+    public boolean blocksExplosion(Position pos) {
+        if (!isInBounds(pos)) {
             return true;
         }
         Tile tile = map.getTile(pos);

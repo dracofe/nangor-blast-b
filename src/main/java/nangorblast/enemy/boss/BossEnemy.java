@@ -3,7 +3,7 @@ package nangorblast.enemy.boss;
 import nangorblast.bomb.BombType;
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 import nangorblast.enemy.Enemy;
 
 import java.util.ArrayList;

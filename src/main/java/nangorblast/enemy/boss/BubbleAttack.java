@@ -2,7 +2,7 @@ package nangorblast.enemy.boss;
 
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,7 +65,7 @@ public class BubbleAttack extends AttackPattern {
     private Position secondTarget(BossEnemy boss, Position playerPos, CollisionChecker col) {
         for (Direction d : SECOND_TARGET_ORDER) {
             Position p = playerPos.move(d);
-            if (col.isInside(p) && !col.blocksAttack(p) && !p.equals(boss.getPosition())) {
+            if (col.isInBounds(p) && !col.blocksExplosion(p) && !p.equals(boss.getPosition())) {
                 return p;
             }
         }

@@ -1,5 +1,7 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.common.Direction;
 import nangorblast.common.Position;
 
@@ -86,7 +88,7 @@ public class ChaseBehavior implements MovementBehavior {
             Position current = queue.poll();
             for (Direction dir : SEARCH_ORDER) {
                 Position next = current.move(dir);
-                if (!cameFrom.containsKey(next) && col.isWalkableForEnemy(next)) {
+                if (!cameFrom.containsKey(next) && col.isWalkable(next)) {
                     cameFrom.put(next, current);
                     if (goals.contains(next)) {
                         return firstStep(from, next, cameFrom);

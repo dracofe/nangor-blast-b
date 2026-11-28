@@ -1,7 +1,7 @@
 package nangorblast.enemy.boss;
 
 import nangorblast.common.Position;
-import nangorblast.enemy.CollisionChecker;
+import nangorblast.common.CollisionChecker;
 
 /** Hits a straight line in front of the boss (3 tiles, 4 in phase 2) */
 public class AnglerSmash extends AttackPattern {

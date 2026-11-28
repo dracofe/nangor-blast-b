@@ -1,6 +1,9 @@
 package nangorblast.enemy;
 
+import nangorblast.common.CollisionChecker;
+
 import nangorblast.bomb.BombType;
+import nangorblast.common.Damageable;
 import nangorblast.common.GameEntity;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
@@ -39,7 +42,7 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         if (ctx.getPlayer() != null) {
             playerPos = ctx.getPlayer().getPosition();
         }
-        act(dt, MapCollisionChecker.of(ctx), playerPos);
+        act(dt, EnemyCollisionChecker.of(ctx), playerPos);
     }
 
     /** One tick of enemy logic */
@@ -66,7 +69,7 @@ public abstract class Enemy extends GameEntity implements Damageable, Updatable 
         if (position.manhattanDistance(target) != 1) {
             return false;
         }
-        if (!col.isWalkableForEnemy(target)) {
+        if (!col.isWalkable(target)) {
             return false;
         }
         LOG.fine(getClass().getSimpleName() + " moves " + position + " -> " + target);
