@@ -2,7 +2,8 @@ package nangorblast.engine;
 
 import nangorblast.core.GameContext;
 
-/** STUB (owner: Person 4). Anything the game loop updates once per tick. */
+/** Apa pun yang diperbarui game loop satu kali per tick (Enemy, EnemyManager, timer, bomb, environment). */
+@FunctionalInterface
 public interface Updatable {
     void update(GameContext ctx, double dt);
 }
