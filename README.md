@@ -65,7 +65,7 @@ Config ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤
 | [NIM] | Nabiro Alfonso | Person 1: Player & Game Mechanics | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up. Bonus B02 Bomb Kick, dukungan B04 |
 | [NIM] | Marvel Narrendra Hutauruk | Person 2: Map & Environment | F04 Block, F07 Map (grid, tile, spawn, exit, mekanisme Blue Resort), validasi dan pemuatan map, collision tile. Bonus B03 Map Maker |
 | [NIM] | Mahesa Satria Prayata | Person 3: Enemy & Boss System | F05 Normal Enemy (Patrol, Chase) dan Boss (fase, serangan, cooldown, kondisi rentan). Bonus kreativitas: indikator serangan boss |
-| [NIM] | Avicienna Alfarisi Ahmad R | Person 4: Game Engine & Concurrency | F09 Game Flow (menu, state, pause, win/lose, game over), game loop, input keyboard, render CLI, F08 Score dan timer, concurrency. Bonus B01 GUI, dukungan B04 |
+| 18225042 | Avicienna Alfarisi Ahmad R | Person 4: Game Engine & Concurrency | F09 Game Flow (menu, state, pause, win/lose, game over), game loop, input keyboard, render CLI, F08 Score dan timer, concurrency. Bonus B01 GUI, dukungan B04 |
 | 18225112 | Muhammad Al Fachrezi | Person 5: Architecture, Integration & Testing | F00 Game Initialization dan restart, class diagram dan antarmuka antarmodul, repository, Makefile, README, integrasi, unit/integration test, dokumen dan log activity. Bonus B05 Design Pattern tambahan |
 
 Dokumentasi dan debugging dikerjakan bersama seluruh anggota.
