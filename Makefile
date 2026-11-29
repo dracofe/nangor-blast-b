@@ -11,7 +11,8 @@ build:
 	./gradlew build
 
 run:
-	./gradlew run --console=plain -q
+	./gradlew installDist -q --console=plain
+	build/install/nangor-blast/bin/nangor-blast
 
 test:
 	./gradlew test
