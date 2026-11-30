@@ -13,6 +13,7 @@ import nangorblast.map.MapLoader;
 import nangorblast.map.Tile;
 import nangorblast.patterns.EventBus;
 import nangorblast.patterns.GameInitializedEvent;
+import nangorblast.player.ContextGameWorld;
 import nangorblast.player.Player;
 
 import java.util.ArrayList;
@@ -75,6 +76,7 @@ public class GameInitializer {
         GameMap map = loadMap();
         Player player = createPlayer(map);
         GameContext ctx = new GameContext(config, map, player, new ScoreManager(), new ReentrantLock());
+        player.setWorld(new ContextGameWorld(ctx));
         spawnEnemies(ctx);
 
         List<String> errors = checkInitialState(ctx);

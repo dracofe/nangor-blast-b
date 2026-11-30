@@ -10,6 +10,7 @@ import nangorblast.engine.InitializerSessionFactory;
 import nangorblast.input.InputHandler;
 import nangorblast.input.KeySource;
 import nangorblast.input.StdinKeySource;
+import nangorblast.player.PlayerController;
 import nangorblast.view.CLIView;
 
 import java.io.IOException;
@@ -27,7 +28,7 @@ public class Main {
         configureLogging();
 
         GameEngine engine = new GameEngine(
-                new InitializerSessionFactory(new GameInitializer(config)),
+                new InitializerSessionFactory(new GameInitializer(config), PlayerController::install),
                 new CLIView(),
                 new InputHandler(createKeySource()),
                 new GameTimer(config.getTimeLimitSec()),
