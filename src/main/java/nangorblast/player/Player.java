@@ -1,5 +1,6 @@
 package nangorblast.player;
 
+import nangorblast.bomb.BombType;
 import nangorblast.common.Direction;
 import nangorblast.common.Entity;
 import nangorblast.common.Position;
@@ -28,22 +29,32 @@ public class Player extends Entity {
     private GameWorld world;
     private Direction direction = Direction.DOWN;
     private int lives;
-    private int bombCapacity = INITIAL_BOMB_CAPACITY;
+    private int bombCapacity;
     private int activeBombs;
-    private int blastRange = INITIAL_BLAST_RANGE;
+    private int blastRange;
     private double speed = DEFAULT_SPEED;
     private double moveCooldown;
     private double invulnerableTime;
     private boolean remoteUnlocked;
+    private BombType selectedBomb = BombType.NORMAL;
     private Runnable onLose = () -> { };
 
     public Player(Position position, int lives) {
+        this(position, lives, INITIAL_BOMB_CAPACITY, INITIAL_BLAST_RANGE);
+    }
+
+    public Player(Position position, int lives, int bombCapacity, int blastRange) {
         super(Objects.requireNonNull(position, "position tidak boleh null"));
         if (lives <= 0) {
             throw new IllegalArgumentException("lives harus > 0: " + lives);
         }
         this.spawnPoint = position;
-        this.lives = lives;
+        if (bombCapacity <= 0 || blastRange <= 0) {
+            throw new IllegalArgumentException("bombCapacity dan blastRange harus > 0");
+        }
+        this.lives = Math.min(MAX_LIVES, lives);
+        this.bombCapacity = Math.min(MAX_BOMB_CAPACITY, bombCapacity);
+        this.blastRange = Math.min(MAX_BLAST_RANGE, blastRange);
     }
 
     public synchronized void setWorld(GameWorld world) {
@@ -176,6 +187,22 @@ public class Player extends Entity {
 
     public synchronized void unlockRemote() {
         remoteUnlocked = true;
+    }
+
+    public synchronized boolean selectBomb(BombType type) {
+        if (type == BombType.REMOTE && !remoteUnlocked) {
+            return false;
+        }
+        selectedBomb = Objects.requireNonNull(type, "type tidak boleh null");
+        return true;
+    }
+
+    public synchronized BombType getSelectedBomb() {
+        return selectedBomb;
+    }
+
+    public synchronized void increaseSpeed() {
+        speed = Math.min(DEFAULT_SPEED * 2, speed + DEFAULT_SPEED * 0.5);
     }
 
     public synchronized void setSpeed(double speed) {

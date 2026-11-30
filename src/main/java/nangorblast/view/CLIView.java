@@ -180,7 +180,7 @@ public class CLIView implements GameView {
             case 'E' -> "1;31";
             case 'B' -> "1;33";
             case '*', '!', '~' -> "1;91";
-            case 'o' -> "1;35";
+            case 'o', 'O', 'Q' -> "1;35";
             case 'W' -> "34";
             case 'X' -> "1;36";
             case '#' -> "2";

@@ -6,7 +6,10 @@ import nangorblast.enemy.Enemy;
 import nangorblast.enemy.EnemyManager;
 import nangorblast.engine.ScoreManager;
 import nangorblast.map.GameMap;
+import nangorblast.map.Tile;
+import nangorblast.map.block.Block;
 import nangorblast.player.Player;
+import nangorblast.powerup.PowerUp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +78,29 @@ public class GameContext {
 
     public List<Explosion> getExplosions() {
         return explosions;
+    }
+
+    public List<Block> getBlocks() {
+        List<Block> active = new ArrayList<>();
+        for (Block block : map.getBlocks()) {
+            if (block.isActive()) {
+                active.add(block);
+            }
+        }
+        return active;
+    }
+
+    public List<PowerUp> getPowerUps() {
+        List<PowerUp> available = new ArrayList<>();
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
+                Tile tile = map.getTile(x, y);
+                if (tile.hasPowerUp()) {
+                    available.add(tile.getPowerUp());
+                }
+            }
+        }
+        return available;
     }
 
     public EnemyManager getEnemyManager() {

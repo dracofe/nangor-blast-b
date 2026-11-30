@@ -3,6 +3,7 @@ package nangorblast;
 import nangorblast.common.TerminalNotSupportedException;
 import nangorblast.core.GameConfig;
 import nangorblast.core.GameInitializer;
+import nangorblast.core.SessionLogger;
 import nangorblast.engine.ConcurrencyManager;
 import nangorblast.engine.GameEngine;
 import nangorblast.engine.GameTimer;
@@ -27,8 +28,11 @@ public class Main {
         GameConfig config = GameConfig.load(configPath);
         configureLogging();
 
+        GameInitializer initializer = new GameInitializer(config);
+        SessionLogger.attach(initializer.getEventBus());
+
         GameEngine engine = new GameEngine(
-                new InitializerSessionFactory(new GameInitializer(config), PlayerController::install),
+                new InitializerSessionFactory(initializer, PlayerController::install),
                 new CLIView(),
                 new InputHandler(createKeySource()),
                 new GameTimer(config.getTimeLimitSec()),
@@ -45,11 +49,10 @@ public class Main {
         engine.awaitTermination();
     }
 
-    /**
-     * JLine dipakai jika kelasnya tersedia (wajib untuk Windows, lihat extras/jline/README.md);
-     * jika tidak, memakai stty (Linux/macOS).
-     */
     private static KeySource createKeySource() {
+        if (!System.getProperty("os.name", "").toLowerCase().startsWith("windows")) {
+            return new StdinKeySource();
+        }
         try {
             Class<?> c = Class.forName("nangorblast.input.JLineKeySource");
             return (KeySource) c.getDeclaredConstructor().newInstance();

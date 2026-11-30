@@ -1,6 +1,7 @@
 package nangorblast.engine;
 
 import nangorblast.bomb.Bomb;
+import nangorblast.bomb.BombType;
 import nangorblast.bomb.Explosion;
 import nangorblast.common.Position;
 import nangorblast.core.GameContext;
@@ -24,6 +25,8 @@ import java.util.List;
  */
 public class ContextWorldView implements WorldView {
     public static final char BOMB_SYMBOL = 'o';
+    public static final char PUMPED_SYMBOL = 'O';
+    public static final char REMOTE_SYMBOL = 'Q';
     public static final char EXPLOSION_SYMBOL = '*';
     public static final char WARNING_SYMBOL = '!';
     public static final char BOSS_ATTACK_SYMBOL = '~';
@@ -82,7 +85,7 @@ public class ContextWorldView implements WorldView {
         }
         for (Bomb bomb : ctx.getBombs()) {
             if (bomb.isActive()) {
-                out.add(new Glyph(bomb.getPosition(), BOMB_SYMBOL, Renderable.PRIORITY_BOMB));
+                out.add(new Glyph(bomb.getPosition(), bombSymbol(bomb.getType()), Renderable.PRIORITY_BOMB));
             }
         }
         for (Enemy enemy : ctx.getEnemies()) {
@@ -104,6 +107,35 @@ public class ContextWorldView implements WorldView {
             }
         }
         return out;
+    }
+
+    @Override
+    public List<String> hudExtras() {
+        Player player = ctx.getPlayer();
+        if (player == null) {
+            return List.of();
+        }
+        return List.of(
+                "Bomb: " + bombName(player.getSelectedBomb())
+                        + " " + player.getActiveBombs() + "/" + player.getBombCapacity(),
+                "Range: " + player.getBlastRange(),
+                "Remote: " + (player.isRemoteUnlocked() ? "ada" : "-"));
+    }
+
+    private static char bombSymbol(BombType type) {
+        return switch (type) {
+            case NORMAL -> BOMB_SYMBOL;
+            case PUMPED -> PUMPED_SYMBOL;
+            case REMOTE -> REMOTE_SYMBOL;
+        };
+    }
+
+    private static String bombName(BombType type) {
+        return switch (type) {
+            case NORMAL -> "Normal";
+            case PUMPED -> "Pumped";
+            case REMOTE -> "Remote";
+        };
     }
 
     /** Satu karakter di satu tile; dibuat sementara tiap render. */

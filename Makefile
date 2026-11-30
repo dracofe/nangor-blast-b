@@ -1,7 +1,7 @@
 MAIN     := nangorblast.Main
 SRC_DIR  := src/main/java
 OUT_DIR  := build/classes
-SOURCES  := $(shell find $(SRC_DIR) -name "*.java")
+SOURCES  := $(shell find $(SRC_DIR) -name "*.java" ! -name "JLineKeySource.java")
 
 .PHONY: build run test clean
 

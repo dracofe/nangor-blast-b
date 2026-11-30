@@ -86,7 +86,6 @@ public class GameInitializer {
 
         current = ctx;
         eventBus.publish(new GameInitializedEvent(ctx, isRestart));
-        LOG.info(() -> "Game siap: player di " + player.getPosition() + ", " + ctx.getEnemies().size() + " enemy");
         return ctx;
     }
 
@@ -101,7 +100,8 @@ public class GameInitializer {
 
     private Player createPlayer(GameMap map) {
         Position spawn = map.getPlayerSpawn();
-        Player player = new Player(spawn, config.getPlayerLives());
+        Player player = new Player(spawn, config.getPlayerLives(),
+                config.getMaxBombs(), config.getBombRange());
         Tile tile = map.getTile(spawn);
         if (tile != null) {
             tile.setHasPlayer(true);
@@ -132,7 +132,7 @@ public class GameInitializer {
             if (!player.isActive()) {
                 errors.add("player tidak aktif di awal game");
             }
-            if (player.getLives() != config.getPlayerLives()) {
+            if (player.getLives() != Math.min(Player.MAX_LIVES, config.getPlayerLives())) {
                 errors.add("nyawa player " + player.getLives() + ", seharusnya " + config.getPlayerLives());
             }
             if (!Objects.equals(map.getPlayerSpawn(), player.getPosition())) {
