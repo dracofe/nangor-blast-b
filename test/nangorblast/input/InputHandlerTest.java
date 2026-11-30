@@ -40,6 +40,15 @@ class InputHandlerTest {
     }
 
     @Test
+    void clearKeepsQuit() {
+        InputHandler h = new InputHandler(new ScriptedKeySource(false));
+        h.offer(InputAction.MOVE_UP);
+        h.offer(InputAction.QUIT);
+        h.clear();
+        assertEquals(List.of(InputAction.QUIT), h.drain());
+    }
+
+    @Test
     void queueIsBoundedAndRejectsWhenFull() {
         InputHandler h = new InputHandler(new ScriptedKeySource(false));
         int accepted = 0;

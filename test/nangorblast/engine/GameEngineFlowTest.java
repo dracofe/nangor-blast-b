@@ -3,7 +3,6 @@ package nangorblast.engine;
 import nangorblast.common.GameInitializationException;
 import nangorblast.input.InputAction;
 import nangorblast.input.InputHandler;
-import nangorblast.engine.ScoreManager;
 import nangorblast.support.FakeSession;
 import nangorblast.support.FakeView;
 import nangorblast.support.ScriptedKeySource;

@@ -22,7 +22,6 @@ public class EnemyFactory {
     public static final int NORMAL_ENEMY_COUNT = 5;
     public static final int DEFAULT_CHASE_COUNT = 2;
 
-    private GameConfig config;
     private int chaseCount;
     private Random random;
 
@@ -38,7 +37,6 @@ public class EnemyFactory {
         if (chaseCount < 0 || chaseCount > NORMAL_ENEMY_COUNT) {
             throw new IllegalArgumentException("chaseCount must be 0.." + NORMAL_ENEMY_COUNT);
         }
-        this.config = config;
         this.chaseCount = chaseCount;
         this.random = random;
     }
@@ -49,7 +47,7 @@ public class EnemyFactory {
         List<Position> spawns = map.getNormalEnemySpawns();
         int patrolCount = spawns.size() - chaseCount;
 
-        List<Enemy> enemies = new ArrayList<Enemy>();
+        List<Enemy> enemies = new ArrayList<>();
         for (int i = 0; i < spawns.size(); i++) {
             if (i < patrolCount) {
                 enemies.add(createPatrolEnemy(spawns.get(i), map));
@@ -58,7 +56,7 @@ public class EnemyFactory {
             }
         }
         enemies.add(createBoss(map.getBossSpawn()));
-        LOG.info("Created " + patrolCount + " patrol, " + chaseCount + " chase enemies and the boss");
+        LOG.info(() -> "Created " + patrolCount + " patrol, " + chaseCount + " chase enemies and the boss");
         return enemies;
     }
 
@@ -91,7 +89,7 @@ public class EnemyFactory {
         int up = countFreeTiles(spawn, Direction.UP, col);
         int down = countFreeTiles(spawn, Direction.DOWN, col);
 
-        List<Position> route = new ArrayList<Position>();
+        List<Position> route = new ArrayList<>();
         if (up + down > left + right) {
             for (int i = up; i >= 1; i--) {
                 route.add(spawn.move(0, -i));
@@ -109,7 +107,7 @@ public class EnemyFactory {
                 route.add(spawn.move(i, 0));
             }
         }
-        LOG.fine("Patrol route for " + spawn + ": " + route);
+        LOG.fine(() -> "Patrol route for " + spawn + ": " + route);
         return route;
     }
 

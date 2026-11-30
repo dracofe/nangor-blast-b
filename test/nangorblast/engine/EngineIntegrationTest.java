@@ -1,7 +1,6 @@
 package nangorblast.engine;
 
 import nangorblast.TestMaps;
-import nangorblast.common.GameInitializationException;
 import nangorblast.common.Position;
 import nangorblast.core.GameConfig;
 import nangorblast.core.GameContext;
@@ -12,12 +11,10 @@ import nangorblast.input.InputHandler;
 import nangorblast.support.FakeView;
 import nangorblast.support.ScriptedKeySource;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 

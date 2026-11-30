@@ -127,4 +127,78 @@ class PlayerIntegrationTest {
         press(InputAction.MOVE_DOWN);
         assertEquals(new Position(1, 2), fresh.getPosition());
     }
+
+    @Test
+    void keysSelectAndPlaceBombAndHudShowsIt() {
+        clearEnemies();
+        press(InputAction.SELECT_PUMPED);
+        press(InputAction.PLACE_BOMB);
+        assertEquals(nangorblast.bomb.BombType.PUMPED, ctx.getBombs().get(0).getType());
+        assertEquals("Bomb: Pumped 1/1", engine.getSession().world().hudExtras().get(0));
+        assertTrue(engine.getSession().world().renderables().stream().anyMatch(r -> r.getSymbol() == 'O'));
+        player.unlockRemote();
+        press(InputAction.SELECT_REMOTE);
+        assertEquals("Bomb: Remote 1/1", engine.getSession().world().hudExtras().get(0));
+    }
+
+    @Test
+    void fuseAndExplosionFreezeWhilePaused() {
+        clearEnemies();
+        press(InputAction.PLACE_BOMB);
+        double fuse = ctx.getBombs().get(0).getFuseTime();
+        press(InputAction.PAUSE);
+        engine.tick(10);
+        assertEquals(fuse, ctx.getBombs().get(0).getFuseTime());
+    }
+
+    @Test
+    void remoteDetonatesFromKey() {
+        clearEnemies();
+        player.unlockRemote();
+        press(InputAction.SELECT_REMOTE);
+        press(InputAction.PLACE_BOMB);
+        press(InputAction.DETONATE);
+        assertTrue(ctx.getBombs().isEmpty());
+        assertEquals(2, player.getLives());
+    }
+
+    @Test
+    void restartResetsSelectionAndBombs() {
+        clearEnemies();
+        press(InputAction.SELECT_PUMPED);
+        press(InputAction.PLACE_BOMB);
+        press(InputAction.PAUSE);
+        press(InputAction.MOVE_DOWN);
+        press(InputAction.CONFIRM);
+        GameContext fresh = engine.getContext();
+        assertEquals(nangorblast.bomb.BombType.NORMAL, fresh.getPlayer().getSelectedBomb());
+        assertTrue(fresh.getBombs().isEmpty());
+    }
+
+    @Test
+    void remoteAndPumpedKeysAreMapped() {
+        assertEquals(InputAction.SELECT_REMOTE, input.translate('3'));
+        assertEquals(InputAction.SELECT_PUMPED, input.translate('E'));
+    }
+
+    @Test
+    void installRegistersEnemiesAsExplosionListeners() {
+        nangorblast.enemy.Enemy enemy = ctx.getEnemies().get(0);
+        player.setPosition(enemy.getPosition().move(1, 0));
+        player.unlockRemote();
+        player.selectBomb(nangorblast.bomb.BombType.REMOTE);
+        nangorblast.engine.PlayerActionHandler actions = engine.getSession().playerActions();
+        actions.handle(ctx, java.util.List.of(InputAction.PLACE_BOMB, InputAction.DETONATE));
+        assertFalse(enemy.isAlive());
+    }
+
+    @Test
+    void walkingOntoPowerUpCollectsIt() {
+        clearEnemies();
+        Tile tile = ctx.getMap().getTile(1, 2);
+        tile.setPowerUp(new nangorblast.powerup.PowerUp(tile.getPosition(), nangorblast.powerup.PowerUpType.FIRE_UP));
+        engine.getSession().playerActions().handle(ctx, java.util.List.of(InputAction.MOVE_DOWN));
+        assertEquals(2, player.getBlastRange());
+        assertFalse(tile.hasPowerUp());
+    }
 }

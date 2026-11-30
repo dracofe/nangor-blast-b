@@ -53,6 +53,8 @@ public class InputHandler {
         m.put((int) 'b', InputAction.PLACE_BOMB);
         m.put((int) '1', InputAction.SELECT_NORMAL);
         m.put((int) '2', InputAction.SELECT_PUMPED);
+        m.put((int) 'e', InputAction.SELECT_PUMPED);
+        m.put((int) '3', InputAction.SELECT_REMOTE);
         m.put((int) 'q', InputAction.DETONATE);
         m.put((int) 'p', InputAction.PAUSE);
         m.put((int) '\n', InputAction.CONFIRM);
@@ -130,7 +132,7 @@ public class InputHandler {
     }
 
     public void clear() {
-        keyQueue.clear();
+        keyQueue.removeIf(action -> action != InputAction.QUIT);
     }
 
     /** Daftar kontrol untuk layar How to Play, dibangun dari keyMap sehingga selalu sesuai kenyataan. */
@@ -155,6 +157,7 @@ public class InputHandler {
             case PLACE_BOMB -> "Pasang bomb";
             case SELECT_NORMAL -> "Pilih Normal Bomb";
             case SELECT_PUMPED -> "Pilih Pumped Bomb";
+            case SELECT_REMOTE -> "Pilih Remote Bomb";
             case DETONATE -> "Detonasi Remote Bomb";
             case PAUSE -> "Pause / lanjut";
             case CONFIRM -> "Konfirmasi (menu)";
