@@ -82,7 +82,7 @@ Status: Belum, Proses, atau Selesai. PIC masing-masing silakan update baris fitu
 | Kode | Fitur | PIC | Status |
 |---|---|---|---|
 | F00 | Inisialisasi dan Restart | Person 5 | Selesai (restart lewat menu Pause dan Game Over) |
-| F01 | Player | Person 1 | Belum (masih stub) |
+| F01 | Player | Person 1 | Proses (gerak, damage, invulnerability, dan respawn sudah terintegrasi) |
 | F02 | Bomb | Person 1 | Belum (masih stub) |
 | F03 | Explosion | Person 1 | Belum (masih stub) |
 | F04 | Block | Person 2 | Proses |
@@ -122,7 +122,8 @@ nangor-blast-b/
 │   │   ├── EventBus
 │   │   └── GameInitializedEvent
 │   ├── player/                      # Person 1
-│   │   └── Player                   # (stub)
+│   │   ├── Player, PlayerController, MoveResult
+│   │   └── GameWorld, ContextGameWorld
 │   ├── bomb/                        # Person 1
 │   │   ├── Bomb, Explosion, ExplosionListener   # (stub)
 │   │   └── BombType
@@ -177,7 +178,7 @@ Skor dan sisa waktu disimpan di `GameContext`: `ScoreManager.addScore(ctx, point
 
 Key di `config/game.properties`: `player.lives`, `player.maxBombs`, `player.bombRange`, `game.timeLimitSec`, `game.tickRateMs`, `map.path`.
 
-Kelas stub milik Person 1 (Player, Bomb, Explosion, ExplosionListener) sudah dipakai modul lain. Saat menggantinya dengan implementasi asli, signature berikut harus tetap ada. Aksi player dan update bomb dipasang ke engine lewat `ContextSession.setPlayerActions(...)` dan `addMapUpdatable(...)`, melalui parameter `configurer` di `InitializerSessionFactory`.
+Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus tetap ada. `Bomb`, `Explosion`, dan `ExplosionListener` masih stub. `PlayerController.install` dipasang sebagai `configurer` di `InitializerSessionFactory`; update bomb nantinya dipasang lewat `ContextSession.addMapUpdatable(...)`.
 
 | Kelas | Dipakai oleh | Signature |
 |---|---|---|
