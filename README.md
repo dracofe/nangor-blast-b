@@ -17,7 +17,7 @@ Tipe map kelompok: **Blue Resort** (Water Tile, Switch, Gate). Boss: **Leviathan
 | Java (JDK) | 17 atau lebih baru (kode dikompilasi dengan `--release 17`) |
 | Gradle | Tidak perlu install, pakai Gradle Wrapper (`./gradlew`) versi 9.8.1 |
 | JUnit | 5.10.2 (diunduh otomatis oleh Gradle) |
-| Library CLI | Tidak ada. Input keyboard real-time memakai raw mode `stty` (Linux/macOS) |
+| Library CLI | Linux/macOS: raw mode `stty`. Windows: JLine 3.30.6 (diunduh otomatis oleh Gradle) |
 
 ## 3. Cara Kompilasi dan Menjalankan
 
@@ -44,7 +44,12 @@ Tipe map kelompok: **Blue Resort** (Water Tile, Switch, Gate). Boss: **Leviathan
    make clean      # setara: ./gradlew clean
    ```
 
-Di Windows, pakai `gradlew.bat` sebagai pengganti `./gradlew`. Input keyboard saat ini hanya berjalan di Linux dan macOS.
+Di Windows, jalankan dari Windows Terminal atau PowerShell:
+
+```bat
+gradlew.bat installDist
+build\install\nangor-blast\bin\nangor-blast.bat
+```
 
 Config ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤ 0 diganti nilai default, dan peringatannya dicetak di terminal. Map default ada di `config/maps/default-map.txt`. Log permainan ditulis ke `nangor-blast.log` di folder project, supaya tidak mengganggu tampilan terminal.
 
@@ -55,7 +60,8 @@ Config ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤
 | Gerak atas / bawah / kiri / kanan | `W` `S` `A` `D` atau tombol panah |
 | Pasang bomb | `Spasi` atau `B` |
 | Pilih Normal Bomb | `1` |
-| Pilih Pumped Bomb | `2` |
+| Pilih Pumped Bomb | `2` atau `E` |
+| Pilih Remote Bomb (setelah mendapat Remote Detonator) | `3` |
 | Detonate (Remote Bomb) | `Q` |
 | Pause / lanjut | `P` |
 | Pilih menu | `W`/`S` atau panah, lalu `Enter` |
@@ -65,9 +71,9 @@ Config ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤
 
 | NIM | Nama | Role | Tugas |
 |---|---|---|---|
-| [NIM] | Nabiro Alfonso | Person 1: Player & Game Mechanics | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up. Bonus B02 Bomb Kick, dukungan B04 |
-| [NIM] | Marvel Narrendra Hutauruk | Person 2: Map & Environment | F04 Block, F07 Map (grid, tile, spawn, exit, mekanisme Blue Resort), validasi dan pemuatan map, collision tile. Bonus B03 Map Maker |
-| [NIM] | Mahesa Satria Prayata | Person 3: Enemy & Boss System | F05 Normal Enemy (Patrol, Chase) dan Boss (fase, serangan, cooldown, kondisi rentan). Bonus kreativitas: indikator serangan boss |
+| 18225116 | Nabiro Alfonso | Person 1: Player & Game Mechanics | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up. Bonus B02 Bomb Kick, dukungan B04 |
+| 18225080 | Marvel Narrendra Hutauruk | Person 2: Map & Environment | F04 Block, F07 Map (grid, tile, spawn, exit, mekanisme Blue Resort), validasi dan pemuatan map, collision tile. Bonus B03 Map Maker |
+| 18223082 | Mahesa Satria Prayata | Person 3: Enemy & Boss System | F05 Normal Enemy (Patrol, Chase) dan Boss (fase, serangan, cooldown, kondisi rentan). Bonus kreativitas: indikator serangan boss |
 | 18225042 | Avicienna Alfarisi Ahmad R | Person 4: Game Engine & Concurrency | F09 Game Flow (menu, state, pause, win/lose, game over), game loop, input keyboard, render CLI, F08 Score dan timer, concurrency. Bonus B01 GUI, dukungan B04 |
 | 18225112 | Muhammad Al Fachrezi | Person 5: Architecture, Integration & Testing | F00 Game Initialization dan restart, class diagram dan antarmuka antarmodul, repository, Makefile, README, integrasi, unit/integration test, dokumen dan log activity. Bonus B05 Design Pattern tambahan |
 
@@ -82,12 +88,12 @@ Status: Belum, Proses, atau Selesai. PIC masing-masing silakan update baris fitu
 | Kode | Fitur | PIC | Status |
 |---|---|---|---|
 | F00 | Inisialisasi dan Restart | Person 5 | Selesai (restart lewat menu Pause dan Game Over) |
-| F01 | Player | Person 1 | Proses (gerak, damage, invulnerability, dan respawn sudah terintegrasi) |
-| F02 | Bomb | Person 1 | Belum (masih stub) |
-| F03 | Explosion | Person 1 | Belum (masih stub) |
+| F01 | Player | Person 1 | Selesai |
+| F02 | Bomb | Person 1 | Selesai |
+| F03 | Explosion | Person 1 | Selesai |
 | F04 | Block | Person 2 | Proses |
 | F05 | Enemy dan Boss | Person 3 | Proses |
-| F06 | Power-Up | Person 1 | Proses |
+| F06 | Power-Up | Person 1 | Selesai |
 | F07 | Map | Person 2 | Proses |
 | F08 | Score | Person 4 | Proses |
 | F09 | Game Flow (Menu, Game Process, Game Over, Pause) | Person 4 | Proses |
@@ -100,7 +106,7 @@ Status: Belum, Proses, atau Selesai. PIC masing-masing silakan update baris fitu
 | B02 | Bomb Kick | Person 1 | Belum |
 | B03 | Map Maker | Person 2 | Proses |
 | B04 | Local Multiplayer | Person 1 dan Person 4 | Belum |
-| B05 | Design Pattern tambahan | Person 5 | Proses (`EventBus`) |
+| B05 | Design Pattern tambahan | Person 5 | Selesai (5 pattern, lihat bagian 7) |
 | BXX | Indikator serangan boss | Person 3 | Proses |
 
 ## 6. Struktur Folder
@@ -117,7 +123,8 @@ nangor-blast-b/
 │   ├── core/                        # Person 5
 │   │   ├── GameConfig               # baca config/game.properties
 │   │   ├── GameContext              # state satu sesi (map, player, enemy, bomb, skor, lock)
-│   │   └── GameInitializer          # F00 inisialisasi dan restart
+│   │   ├── GameInitializer          # F00 inisialisasi dan restart
+│   │   └── SessionLogger            # subscriber EventBus, mencatat tiap sesi ke log
 │   ├── patterns/                    # Person 5 (B05)
 │   │   ├── EventBus
 │   │   └── GameInitializedEvent
@@ -125,10 +132,11 @@ nangor-blast-b/
 │   │   ├── Player, PlayerController, MoveResult
 │   │   └── GameWorld, ContextGameWorld
 │   ├── bomb/                        # Person 1
-│   │   ├── Bomb, Explosion, ExplosionListener   # (stub)
-│   │   └── BombType
+│   │   ├── Bomb, TimedBomb, NormalBomb, PumpedBomb, RemoteBomb, BombType
+│   │   ├── BombFactory, BombManager, BlastCalculator
+│   │   └── Explosion, ExplosionListener
 │   ├── powerup/                     # Person 1
-│   │   ├── PowerUp
+│   │   ├── PowerUp, PowerUpManager
 │   │   └── PowerUpType
 │   ├── map/                         # Person 2
 │   │   ├── GameMap, Tile, TileType, GateState
@@ -152,7 +160,7 @@ nangor-blast-b/
 │   │   └── state/
 │   │       └── GameStateHandler, AbstractStateHandler, MenuState, PlayingState, PausedState, GameOverState, MenuOption
 │   ├── input/                       # Person 4
-│   │   └── InputHandler, InputAction, Keys, KeySource, AbstractKeySource, StdinKeySource
+│   │   └── InputHandler, InputAction, Keys, KeySource, AbstractKeySource, StdinKeySource, JLineKeySource
 │   ├── view/                        # Person 4
 │   │   ├── GameView, CLIView, WorldView, Renderable
 │   │   └── gui/                     # B01, masih kosong
@@ -178,7 +186,7 @@ Skor dan sisa waktu disimpan di `GameContext`: `ScoreManager.addScore(ctx, point
 
 Key di `config/game.properties`: `player.lives`, `player.maxBombs`, `player.bombRange`, `game.timeLimitSec`, `game.tickRateMs`, `map.path`.
 
-Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus tetap ada. `Bomb`, `Explosion`, dan `ExplosionListener` masih stub. `PlayerController.install` dipasang sebagai `configurer` di `InitializerSessionFactory`; update bomb nantinya dipasang lewat `ContextSession.addMapUpdatable(...)`.
+Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus tetap ada. `PlayerController.install` dipasang sebagai `configurer` di `InitializerSessionFactory`, lalu memasang `BombManager` dan `PowerUpManager` lewat `ContextSession.addMapUpdatable(...)`.
 
 | Kelas | Dipakai oleh | Signature |
 |---|---|---|
@@ -198,12 +206,20 @@ Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus teta
 | Collections | `List`, `Set`, `Map`, `Queue` (BFS di `MapValidator`, `ChaseBehavior`) |
 | Concurrency | Thread `GameLoop` terpisah dari thread input; thread pool di `ConcurrencyManager`; `ReentrantLock` bersama di `GameContext`; `AtomicBoolean` dan `volatile` di `GameEngine`; `EventBus` pakai `ConcurrentHashMap` dan `CopyOnWriteArrayList` |
 
-| Design Pattern / Prinsip | Penerapan (kelas) |
+### Design Pattern (B05)
+
+| Pattern | Alasan | Bagian kode |
+|---|---|---|
+| Strategy | Perilaku gerak dan serangan dapat ditukar tanpa mengubah kelas enemy | `MovementBehavior` (`PatrolBehavior`, `ChaseBehavior`); `AttackPattern` (4 serangan Leviathan) |
+| Simple Factory | Aturan pembuatan enemy dan bomb terkumpul di satu tempat | `EnemyFactory.createAll`; `BombFactory.create` |
+| State | Tiap kondisi permainan punya input, update, dan tampilan sendiri | `GameStateHandler` dan empat state di `engine/state` |
+| Observer | `GameInitializer` memberi tahu sesi baru tanpa mengenal penerimanya | `EventBus`, `GameInitializedEvent`, `SessionLogger`; `ExplosionListener` dari `BombManager` ke `EnemyManager` |
+| Adapter | `Player` dan view cukup mengenal interface kecil, bukan seluruh isi `GameContext` | `ContextGameWorld` ke `GameWorld`; `ContextWorldView` ke `WorldView` |
+
+### Prinsip SOLID
+
+| Prinsip | Penerapan (kelas) |
 |---|---|
-| Strategy | `MovementBehavior` dengan `PatrolBehavior` dan `ChaseBehavior`; `AttackPattern` dengan 4 serangan Leviathan |
-| Factory | `EnemyFactory` membuat enemy dan rute patrol dari spawn map |
-| State | `GameStateHandler` dengan `MenuState`, `PlayingState`, `PausedState`, `GameOverState`, dikelola `StateMachine` |
-| Observer | `EventBus` dan `GameInitializedEvent` (B05); `ExplosionListener` (masih stub) |
 | Single Responsibility | Memuat map (`MapLoader`), validasi (`MapValidator`), dan menyusun sesi (`GameInitializer`) dipisah ke kelas sendiri |
 | Open/Closed | Serangan boss atau perilaku enemy baru cukup ditambah subclass `AttackPattern` atau implementasi `MovementBehavior`, tanpa mengubah `BossEnemy` atau `NormalEnemy` |
 | Dependency Inversion | Logika enemy bergantung pada interface `CollisionChecker`, bukan `GameMap`; `GameInitializer` menerima `MapLoader`, `EnemyFactory`, dan `EventBus` lewat constructor; `GameEngine` bergantung pada `SessionFactory`, `GameSession`, `GameView`, dan `KeySource` |
