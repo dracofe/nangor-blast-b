@@ -6,7 +6,7 @@ Tugas Besar IF2010 Pemrograman Berorientasi Objek 2026.
 
 ## 1. Deskripsi Program
 
-Nangor Blast adalah game Bomberman berbasis CLI yang ditulis dengan Java. Game dimainkan oleh 1 pemain yang mengendalikan Deeper. Tujuannya mengalahkan semua Normal Enemy dan Boss, lalu mencapai pintu keluar.
+Nangor Blast adalah game Bomberman berbasis CLI yang ditulis dengan Java, dengan tampilan GUI Swing sebagai bonus (B01). Game dimainkan oleh 1 pemain yang mengendalikan Deeper. Tujuannya mengalahkan semua Normal Enemy dan Boss, lalu mencapai pintu keluar.
 
 Tipe map kelompok: **Blue Resort** (Water Tile, Switch, Gate). Boss: **Leviathan**.
 
@@ -35,6 +35,17 @@ Tipe map kelompok: **Blue Resort** (Water Tile, Switch, Gate). Boss: **Leviathan
    make run        # setara: ./gradlew installDist lalu build/install/nangor-blast/bin/nangor-blast
    ```
    Game harus dijalankan langsung di terminal. `./gradlew run` tidak bisa dipakai, karena proses Gradle tidak punya akses ke terminal sehingga game berhenti dengan pesan "Terminal interaktif tidak ditemukan". Hal yang sama terjadi di console bawaan IDE.
+   Untuk tampilan GUI:
+   ```bash
+   make run-gui    # setara: ./gradlew installDist lalu build/install/nangor-blast/bin/nangor-blast --gui
+   ```
+   Mode Instan (kreativitas, BXX): bomb langsung meledak tanpa fuse dan tidak melukai pemasangnya. Tombol `1`, `2`, dan `3` memilih sekaligus meledakkan bomb.
+   ```bash
+   make run-instant    # setara: nangor-blast --gui --instant
+   ```
+   Mode ini juga bisa dinyalakan lewat `game.instantBomb=true` di `config/game.properties`. Nilai bawaannya `false`, sehingga permainan biasa mengikuti aturan fuse F02.
+
+   GUI membaca keyboard dari jendelanya sendiri, jadi tidak membutuhkan terminal interaktif. Tombolnya sama dengan CLI, dan tombol arah dapat ditahan.
 4. Jalankan test saja:
    ```bash
    make test       # setara: ./gradlew test
@@ -49,6 +60,7 @@ Di Windows, jalankan dari Windows Terminal atau PowerShell:
 ```bat
 gradlew.bat installDist
 build\install\nangor-blast\bin\nangor-blast.bat
+build\install\nangor-blast\bin\nangor-blast.bat --gui
 ```
 
 Config ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤ 0 diganti nilai default, dan peringatannya dicetak di terminal. Map default ada di `config/maps/default-map.txt`. Log permainan ditulis ke `nangor-blast.log` di folder project, supaya tidak mengganggu tampilan terminal.
@@ -102,12 +114,13 @@ Status: Belum, Proses, atau Selesai. PIC masing-masing silakan update baris fitu
 
 | Kode | Fitur | PIC | Status |
 |---|---|---|---|
-| B01 | GUI | Person 4 | Belum |
+| B01 | GUI | Person 4 (dikerjakan Person 5) | Selesai (Swing) |
 | B02 | Bomb Kick | Person 1 | Belum |
 | B03 | Map Maker | Person 2 | Proses |
 | B04 | Local Multiplayer | Person 1 dan Person 4 | Belum |
 | B05 | Design Pattern tambahan | Person 5 | Selesai (5 pattern, lihat bagian 7) |
 | BXX | Indikator serangan boss | Person 3 | Proses |
+| BXX | Mode Instan | Person 5 | Selesai |
 
 ## 6. Struktur Folder
 
@@ -163,7 +176,8 @@ nangor-blast-b/
 │   │   └── InputHandler, InputAction, Keys, KeySource, AbstractKeySource, StdinKeySource, JLineKeySource
 │   ├── view/                        # Person 4
 │   │   ├── GameView, CLIView, WorldView, Renderable
-│   │   └── gui/                     # B01, masih kosong
+│   │   └── gui/                     # B01
+│   │       └── SwingView, SwingKeySource, GamePanel, TilePainter, CharacterPainter, Screen, ScreenFactory
 │   └── multiplayer/                 # B04, masih kosong
 ├── test/nangorblast/                # JUnit 5, struktur package sama dengan src
 ├── config/
@@ -184,7 +198,7 @@ Semua modul berbagi satu `GameContext` per sesi. `GameInitializer.initialize()` 
 
 Skor dan sisa waktu disimpan di `GameContext`: `ScoreManager.addScore(ctx, points)` dan `GameTimer` mengubahnya lewat `setScore` dan `setRemainingTime`. `GameState` disimpan di `StateMachine` milik `GameEngine`, bukan di `GameContext`, supaya state tidak tercatat di dua tempat.
 
-Key di `config/game.properties`: `player.lives`, `player.maxBombs`, `player.bombRange`, `game.timeLimitSec`, `game.tickRateMs`, `map.path`.
+Key di `config/game.properties`: `player.lives`, `player.maxBombs`, `player.bombRange`, `game.timeLimitSec`, `game.tickRateMs`, `game.instantBomb`, `map.path`.
 
 Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus tetap ada. `PlayerController.install` dipasang sebagai `configurer` di `InitializerSessionFactory`, lalu memasang `BombManager` dan `PowerUpManager` lewat `ContextSession.addMapUpdatable(...)`.
 
@@ -200,7 +214,7 @@ Kelas milik Person 1 sudah dipakai modul lain, jadi signature berikut harus teta
 |---|---|
 | Inheritance | `GameEntity` → `Enemy` → `NormalEnemy`, `BossEnemy` → `Leviathan`; `Block` → 3 jenis block; `GameException` → exception turunan |
 | Abstract Class / Interface | Abstract: `GameEntity`, `Block`, `Enemy`, `BossEnemy`, `AttackPattern`, `BossAttack`, `AbstractStateHandler`, `AbstractKeySource`. Interface: `CollisionChecker`, `Damageable`, `MovementBehavior`, `Updatable`, `GameStateHandler`, `GameView`, `KeySource`, `SessionFactory`, `GameSession` |
-| Polymorphism | `Enemy.act()` per jenis enemy, `Block.canBeDestroyedBy()` per jenis block, `AttackPattern.createAttack()` per serangan boss, `GameStateHandler` per state permainan |
+| Polymorphism | `GameView` dengan `CLIView` dan `SwingView`, `KeySource` per sumber input, `Enemy.act()` per jenis enemy, `Block.canBeDestroyedBy()` per jenis block, `AttackPattern.createAttack()` per serangan boss, `GameStateHandler` per state permainan |
 | Generics | `EventBus.subscribe(Class<T>, Consumer<? super T>)`, `EnemyManager.getEnemiesOfType(Class<T>)`, `StateMachine<S extends Enum<S>>` |
 | Exceptions | `GameException` (unchecked) dan turunannya; `GameInitializer` membungkus error map dan spawn ke `GameInitializationException` |
 | Collections | `List`, `Set`, `Map`, `Queue` (BFS di `MapValidator`, `ChaseBehavior`) |

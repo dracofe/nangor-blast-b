@@ -49,6 +49,9 @@ public class BombManager implements Updatable {
             ctx.getBombs().add(bomb);
             ctx.getMap().setBombOccupied(position, true);
             LOG.info("Bomb " + bomb.getType() + " dipasang di " + position);
+            if (isInstant()) {
+                explode(List.of(bomb));
+            }
             return true;
         } finally {
             ctx.getLock().unlock();
@@ -89,6 +92,10 @@ public class BombManager implements Updatable {
         } finally {
             ctx.getLock().unlock();
         }
+    }
+
+    private boolean isInstant() {
+        return ctx.getConfig().isInstantBomb();
     }
 
     private void updateExplosions(double dt) {
@@ -154,6 +161,9 @@ public class BombManager implements Updatable {
 
     private void damagePlayer(Explosion explosion) {
         Player player = ctx.getPlayer();
+        if (isInstant() && explosion.getOwner() == player) {
+            return;
+        }
         if (explosion.getAffectedTiles().contains(player.getPosition())) {
             player.takeDamage(explosion, "Explosion");
         }

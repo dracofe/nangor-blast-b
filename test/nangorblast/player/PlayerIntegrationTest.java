@@ -201,4 +201,42 @@ class PlayerIntegrationTest {
         assertEquals(2, player.getBlastRange());
         assertFalse(tile.hasPowerUp());
     }
+
+    @Test
+    void instantModeExplodesOnNumberKeyWithoutHurtingOwner() {
+        clearEnemies();
+        ctx.getConfig().setInstantBomb(true);
+        engine.getSession().playerActions().handle(ctx, java.util.List.of(InputAction.SELECT_PUMPED));
+        assertTrue(ctx.getBombs().isEmpty());
+        assertEquals(nangorblast.bomb.BombType.PUMPED, ctx.getExplosions().get(0).getBombType());
+        assertEquals(3, player.getLives());
+        engine.tick(0.2);
+        assertEquals(3, player.getLives());
+    }
+
+    @Test
+    void instantModeStillNeedsDetonatorForRemote() {
+        clearEnemies();
+        ctx.getConfig().setInstantBomb(true);
+        engine.getSession().playerActions().handle(ctx, java.util.List.of(InputAction.SELECT_REMOTE));
+        assertTrue(ctx.getExplosions().isEmpty());
+    }
+
+    @Test
+    void instantModeKillsEnemies() {
+        ctx.getConfig().setInstantBomb(true);
+        nangorblast.enemy.Enemy enemy = ctx.getEnemies().get(0);
+        player.setPosition(enemy.getPosition().move(1, 0));
+        engine.getSession().playerActions().handle(ctx, java.util.List.of(InputAction.SELECT_NORMAL));
+        assertFalse(enemy.isAlive());
+    }
+
+    @Test
+    void numberKeyOnlySelectsInNormalMode() {
+        clearEnemies();
+        engine.getSession().playerActions().handle(ctx, java.util.List.of(InputAction.SELECT_NORMAL));
+        assertTrue(ctx.getBombs().isEmpty());
+        assertTrue(ctx.getExplosions().isEmpty());
+        assertFalse(GameConfig.load().isInstantBomb());
+    }
 }

@@ -20,6 +20,7 @@ public class GameConfig {
     private int timeLimitSec;
     private int tickRateMs;
     private String mapPath;
+    private boolean instantBomb;
 
     public GameConfig() {
         playerLives = DEFAULT_LIVES;
@@ -54,6 +55,8 @@ public class GameConfig {
         config.bombRange = readInt(props, "player.bombRange", DEFAULT_BOMB_RANGE);
         config.timeLimitSec = readInt(props, "game.timeLimitSec", DEFAULT_TIME_LIMIT_SEC);
         config.tickRateMs = readInt(props, "game.tickRateMs", DEFAULT_TICK_RATE_MS);
+
+        config.instantBomb = Boolean.parseBoolean(props.getProperty("game.instantBomb", "false").trim());
 
         String map = props.getProperty("map.path");
         if (map != null && !map.trim().isEmpty()) {
@@ -106,6 +109,14 @@ public class GameConfig {
         return mapPath;
     }
 
+    public boolean isInstantBomb() {
+        return instantBomb;
+    }
+
+    public void setInstantBomb(boolean instantBomb) {
+        this.instantBomb = instantBomb;
+    }
+
     @Override
     public String toString() {
         return "GameConfig{lives=" + playerLives
@@ -113,6 +124,7 @@ public class GameConfig {
                 + ", bombRange=" + bombRange
                 + ", timeLimitSec=" + timeLimitSec
                 + ", tickRateMs=" + tickRateMs
+                + ", instantBomb=" + instantBomb
                 + ", mapPath=" + mapPath + "}";
     }
 }

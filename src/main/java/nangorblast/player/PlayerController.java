@@ -33,7 +33,6 @@ public class PlayerController implements PlayerActionHandler {
 
     @Override
     public void handle(GameContext ctx, List<InputAction> actions) {
-        Player player = ctx.getPlayer();
         for (InputAction action : actions) {
             switch (action) {
                 case MOVE_UP -> move(ctx, Direction.UP);
@@ -41,12 +40,18 @@ public class PlayerController implements PlayerActionHandler {
                 case MOVE_LEFT -> move(ctx, Direction.LEFT);
                 case MOVE_RIGHT -> move(ctx, Direction.RIGHT);
                 case PLACE_BOMB -> bombs.placeBomb();
-                case SELECT_NORMAL -> player.selectBomb(BombType.NORMAL);
-                case SELECT_PUMPED -> player.selectBomb(BombType.PUMPED);
-                case SELECT_REMOTE -> player.selectBomb(BombType.REMOTE);
+                case SELECT_NORMAL -> select(ctx, BombType.NORMAL);
+                case SELECT_PUMPED -> select(ctx, BombType.PUMPED);
+                case SELECT_REMOTE -> select(ctx, BombType.REMOTE);
                 case DETONATE -> bombs.detonateRemote();
                 default -> { }
             }
+        }
+    }
+
+    private void select(GameContext ctx, BombType type) {
+        if (ctx.getPlayer().selectBomb(type) && ctx.getConfig().isInstantBomb()) {
+            bombs.placeBomb();
         }
     }
 

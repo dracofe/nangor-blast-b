@@ -13,8 +13,13 @@ import nangorblast.input.KeySource;
 import nangorblast.input.StdinKeySource;
 import nangorblast.player.PlayerController;
 import nangorblast.view.CLIView;
+import nangorblast.view.GameView;
+import nangorblast.view.gui.SwingKeySource;
+import nangorblast.view.gui.SwingView;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.FileHandler;
 import java.util.logging.Handler;
 import java.util.logging.Level;
@@ -24,17 +29,27 @@ import java.util.logging.SimpleFormatter;
 /** Entry point: merakit seluruh modul lalu menjalankan game (menu, game loop, input real-time). */
 public class Main {
     public static void main(String[] args) throws InterruptedException {
-        String configPath = args.length > 0 ? args[0] : GameConfig.DEFAULT_PATH;
+        List<String> arguments = new ArrayList<>(List.of(args));
+        boolean instant = arguments.remove("--instant");
+        boolean gui = arguments.remove("--gui");
+        String configPath = arguments.isEmpty() ? GameConfig.DEFAULT_PATH : arguments.get(0);
         GameConfig config = GameConfig.load(configPath);
+        if (instant) {
+            config.setInstantBomb(true);
+        }
         configureLogging();
 
         GameInitializer initializer = new GameInitializer(config);
         SessionLogger.attach(initializer.getEventBus());
 
+        SwingKeySource windowKeys = gui ? new SwingKeySource() : null;
+        GameView view = gui ? new SwingView(windowKeys) : new CLIView();
+        KeySource keys = gui ? windowKeys : createKeySource();
+
         GameEngine engine = new GameEngine(
                 new InitializerSessionFactory(initializer, PlayerController::install),
-                new CLIView(),
-                new InputHandler(createKeySource()),
+                view,
+                new InputHandler(keys),
                 new GameTimer(config.getTimeLimitSec()),
                 new ConcurrencyManager(),
                 config.getTickRateMs());

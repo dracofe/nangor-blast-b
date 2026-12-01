@@ -115,11 +115,15 @@ public class ContextWorldView implements WorldView {
         if (player == null) {
             return List.of();
         }
-        return List.of(
+        List<String> extras = new ArrayList<>(List.of(
                 "Bomb: " + bombName(player.getSelectedBomb())
                         + " " + player.getActiveBombs() + "/" + player.getBombCapacity(),
                 "Range: " + player.getBlastRange(),
-                "Remote: " + (player.isRemoteUnlocked() ? "ada" : "-"));
+                "Remote: " + (player.isRemoteUnlocked() ? "ada" : "-")));
+        if (ctx.getConfig().isInstantBomb()) {
+            extras.add("INSTAN");
+        }
+        return extras;
     }
 
     private static char bombSymbol(BombType type) {
