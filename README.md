@@ -4,26 +4,26 @@ Tugas Besar IF2010 Pemrograman Berorientasi Objek 2026, Kelompok B JK02.
 
 ## 1. Deskripsi Program
 
-Nangor Blast adalah game Bomberman yang ditulis dengan Java. Pemain mengendalikan Deeper di map **Blue Resort**: memasang bomb, menghancurkan block, mengalahkan 5 Normal Enemy dan boss **Leviathan**, lalu mencapai pintu keluar sebelum nyawa atau waktu 300 detik habis.
+Nangor Blast adalah game ala Bomberman yang kami tulis dengan Java. Kamu bermain sebagai Deeper di map **Blue Resort**. Pasang bomb untuk membuka jalan, kalahkan 5 Normal Enemy dan boss **Leviathan**, lalu masuk ke pintu keluar sebelum nyawa atau waktu 300 detik habis.
 
-Game dapat dimainkan dengan dua tampilan:
+Ada dua cara memainkannya:
 
-- **CLI** di terminal (tampilan utama).
-- **GUI** Swing bergaya anime (bonus B01).
+- **CLI**, langsung di terminal. Ini tampilan utamanya.
+- **GUI**, jendela Swing dengan karakter bergaya anime (bonus B01).
 
-Mekanisme map Blue Resort: Water Tile memperlambat gerak 50%, dan Switch membuka atau menutup semua Gate sekaligus.
+Blue Resort punya dua mekanisme khusus. Water Tile membuat gerakan 50% lebih lambat, dan menginjak Switch akan membuka atau menutup semua Gate sekaligus.
 
 ## 2. Kebutuhan
 
 | Kebutuhan | Versi |
 |---|---|
 | Java (JDK) | 17 atau lebih baru |
-| Gradle | Tidak perlu di-install, sudah ada Gradle Wrapper 9.8.1 (`gradlew`, `gradlew.bat`) |
-| make | Untuk perintah `make` (Linux dan macOS) |
+| Gradle | Tidak perlu di-install karena sudah ada Gradle Wrapper 9.8.1 (`gradlew`, `gradlew.bat`) |
+| make | Untuk perintah `make` di Linux dan macOS |
 | JUnit | 5.10.2, diunduh otomatis oleh Gradle |
-| JLine | 3.30.6, diunduh otomatis oleh Gradle, dipakai untuk input keyboard di Windows |
+| JLine | 3.30.6, diunduh otomatis oleh Gradle, dipakai untuk membaca keyboard di Windows |
 
-Build pertama membutuhkan internet untuk mengunduh Gradle dan library.
+Build pertama butuh koneksi internet karena Gradle perlu mengunduh dirinya sendiri dan library di atas.
 
 ## 3. Cara Kompilasi dan Menjalankan
 
@@ -36,16 +36,17 @@ make build
 make run
 ```
 
+`make build` mengompilasi program sekaligus menjalankan semua test. Setelah itu, `make run` membuka game di terminal.
+
 | Perintah | Fungsi |
 |---|---|
-| `make build` | Kompilasi dan menjalankan semua test |
-| `make run` | Menjalankan game di terminal (CLI) |
-| `make run-gui` | Menjalankan game di jendela GUI |
-| `make run-instant` | GUI dengan Mode Instan (lihat bagian 5) |
-| `make test` | Menjalankan test saja |
-| `make clean` | Menghapus hasil build |
+| `make build` | Kompilasi dan jalankan semua test |
+| `make run` | Main di terminal (CLI) |
+| `make run-gui` | Main di jendela GUI |
+| `make test` | Jalankan test saja |
+| `make clean` | Hapus hasil build |
 
-Tanpa make, perintah yang setara:
+Kalau tidak ada `make`, perintah Gradle-nya bisa dijalankan langsung:
 
 ```bash
 ./gradlew build
@@ -57,7 +58,7 @@ build/install/nangor-blast/bin/nangor-blast --gui --instant
 
 ### Windows
 
-Jalankan dari Windows Terminal atau PowerShell:
+Buka Windows Terminal atau PowerShell, lalu jalankan:
 
 ```bat
 git clone https://github.com/dracofe/nangor-blast-b.git
@@ -68,29 +69,29 @@ build\install\nangor-blast\bin\nangor-blast.bat
 build\install\nangor-blast\bin\nangor-blast.bat --gui
 ```
 
-### Catatan saat menjalankan
+### Hal yang perlu diperhatikan
 
-- **CLI harus dijalankan di terminal sungguhan.** `./gradlew run`, tombol Run di IDE, dan Debug Console tidak memberi akses keyboard, sehingga game berhenti dengan pesan "Terminal interaktif tidak ditemukan". Terminal bawaan VS Code bisa dipakai.
-- **GUI** membaca keyboard dari jendelanya sendiri, jadi tidak membutuhkan terminal interaktif.
-- Keluar dengan `Ctrl+C` di CLI menampilkan `make: *** Error 130`. Itu kode keluar normal, bukan error game.
-- Jika VS Code menandai `org.jline` merah setelah pull, jalankan **Java: Reload Projects** dari Command Palette.
-- Jika file `gradlew` tidak ada, `make build` dan `make run` mengompilasi langsung dengan `javac` ke `build/classes`, tanpa test dan tanpa JLine. Mode ini hanya untuk Linux dan macOS.
+- **Versi CLI harus dijalankan dari terminal sungguhan.** `./gradlew run`, tombol Run di IDE, dan Debug Console tidak meneruskan input keyboard, jadi game akan berhenti dengan pesan "Terminal interaktif tidak ditemukan". Terminal bawaan VS Code tetap bisa dipakai.
+- **Versi GUI** membaca keyboard dari jendelanya sendiri, jadi aman dijalankan dari mana saja.
+- Setelah keluar dengan `Ctrl+C` di CLI, make akan menampilkan `make: *** Error 130`. Itu hanya kode keluar karena `Ctrl+C`, bukan tanda game error.
+- Kalau VS Code menandai `org.jline` merah setelah pull, jalankan **Java: Reload Projects** dari Command Palette.
+- Kalau file `gradlew` tidak ada, `make build` dan `make run` akan mengompilasi langsung dengan `javac` ke `build/classes`. Cara ini tidak menjalankan test, tidak memakai JLine, dan hanya bisa dipakai di Linux dan macOS.
 
 ### Konfigurasi
 
-Pengaturan ada di `config/game.properties`. Nilai yang kosong, bukan angka, atau ≤ 0 diganti nilai default.
+Pengaturan game ada di `config/game.properties`. Kalau sebuah nilai kosong, bukan angka, atau ≤ 0, program memakai nilai default.
 
-| Key | Default | Keterangan |
+| Key | Nilai di file | Keterangan |
 |---|---|---|
-| `player.lives` | 3 | Nyawa awal (maksimum 5) |
-| `player.maxBombs` | 1 | Kapasitas bomb awal (maksimum 3) |
-| `player.bombRange` | 1 | Jangkauan ledakan awal (maksimum 5) |
+| `player.lives` | 3 | Nyawa awal, maksimum 5 |
+| `player.maxBombs` | 1 | Jumlah bomb yang bisa dipasang bersamaan, maksimum 3 |
+| `player.bombRange` | 1 | Jangkauan ledakan awal, maksimum 5 |
 | `game.timeLimitSec` | 300 | Batas waktu dalam detik |
-| `game.tickRateMs` | 33 | Selang update game loop dalam milidetik |
+| `game.tickRateMs` | 33 | Jeda antar-update game loop dalam milidetik (100 kalau key ini dihapus) |
 | `game.instantBomb` | false | Mode Instan |
-| `map.path` | `config/maps/default-map.txt` | File map |
+| `map.path` | `config/maps/default-map.txt` | File map yang dimuat |
 
-Log permainan ditulis ke `nangor-blast.log` di folder project, supaya tidak mengganggu tampilan terminal.
+Log permainan ditulis ke `nangor-blast.log` di folder project. Log sengaja tidak dicetak ke layar supaya tampilan terminal tidak rusak.
 
 ## 4. Cara Bermain
 
@@ -110,7 +111,9 @@ Log permainan ditulis ke `nangor-blast.log` di folder project, supaya tidak meng
 
 ### Tujuan
 
-Kalahkan 5 Normal Enemy dan boss, lalu masuk ke pintu keluar `X`. Permainan kalah jika nyawa habis atau waktu mencapai 0. Boss hanya dapat dilukai selama 4 detik setelah serangan Tail Splash atau Tsunami selesai.
+Kalahkan kelima Normal Enemy dan boss, lalu masuk ke pintu keluar `X`. Kamu kalah kalau nyawa habis atau waktu mencapai 0.
+
+Boss tidak bisa dilukai setiap saat. Celahnya hanya 4 detik setelah boss selesai melakukan Tail Splash atau Tsunami, jadi siapkan bomb di dekatnya sebelum serangan itu berakhir.
 
 ### Simbol di CLI
 
@@ -127,7 +130,7 @@ Kalahkan 5 Normal Enemy dan boss, lalu masuk ke pintu keluar `X`. Permainan kala
 
 ### Skor
 
-Normal Enemy 100 poin, boss 500 poin. Saat menang ditambah 100 poin per sisa nyawa dan 10 poin per sisa detik.
+Setiap Normal Enemy bernilai 100 poin dan boss 500 poin. Kalau menang, kamu mendapat tambahan 100 poin untuk setiap sisa nyawa dan 10 poin untuk setiap sisa detik.
 
 ## 5. Pembagian Tugas
 
@@ -139,7 +142,7 @@ Normal Enemy 100 poin, boss 500 poin. Saat menang ditambah 100 poin per sisa nya
 | 18225042 | Avicienna Alfarisi Ahmad R | Person 4: Game Engine & Concurrency | F08 Score dan timer, F09 Game Flow, game loop, input keyboard, tampilan CLI, concurrency |
 | 18225112 | Muhammad Al Fachrezi | Person 5: Architecture, Integration & Testing | F00 inisialisasi dan restart, class diagram, antarmuka antarmodul, repository, Makefile, README, integrasi, test, dokumen, B01 GUI, B05 Design Pattern |
 
-Dokumentasi dan debugging dikerjakan bersama seluruh anggota.
+Dokumentasi dan debugging kami kerjakan bersama.
 
 ## 6. Daftar Fitur dan Status
 
@@ -164,13 +167,13 @@ Dokumentasi dan debugging dikerjakan bersama seluruh anggota.
 |---|---|---|---|
 | B01 | GUI (Swing, gaya anime) | Person 5 | Selesai |
 | B02 | Bomb Kick | Person 1 | Belum |
-| B03 | Map Maker | Person 2 | Proses (kelas `MapMaker` ada, belum dapat diakses dari menu) |
+| B03 | Map Maker | Person 2 | Proses (kelas `MapMaker` sudah ada, tetapi belum bisa dibuka dari menu) |
 | B04 | Local Multiplayer | Person 1 dan Person 4 | Belum |
 | B05 | Design Pattern tambahan | Person 5 | Selesai (5 pattern, lihat bagian 8) |
 | BXX | Indikator serangan boss | Person 3 | Selesai |
 | BXX | Mode Instan | Person 5 | Selesai |
 
-**Mode Instan** membuat bomb langsung meledak tanpa fuse dan tidak melukai pemasangnya. Tombol `1`, `2`, dan `3` memilih sekaligus meledakkan bomb. Mode ini mati secara default, sehingga permainan biasa tetap mengikuti fuse 3 dan 4,5 detik dari spesifikasi F02.
+Di **Mode Instan**, bomb langsung meledak tanpa menunggu fuse dan tidak melukai pemain yang memasangnya. Tombol `1`, `2`, dan `3` sekaligus memilih dan meledakkan bomb. Mode ini mati secara default, jadi permainan biasa tetap memakai fuse 3 detik dan 4,5 detik sesuai spesifikasi F02.
 
 ## 7. Struktur Folder
 
@@ -207,13 +210,13 @@ nangor-blast-b/
 └── README.md
 ```
 
-Class diagram dapat dibuka di [draw.io](https://app.diagrams.net).
+Class diagram bisa dibuka di [draw.io](https://app.diagrams.net).
 
 ### Alur antarmodul
 
-`Main` membuat `GameEngine`, yang meminta sesi baru ke `InitializerSessionFactory`. Factory ini memanggil `GameInitializer.initialize()` untuk permainan pertama atau `restart()` untuk Restart dan Main Lagi, lalu `PlayerController.install` memasang aksi player, `BombManager`, dan `PowerUpManager` ke sesi.
+Program dimulai dari `Main`, yang membuat `GameEngine`. Setiap kali permainan dimulai, engine meminta sesi baru ke `InitializerSessionFactory`. Untuk permainan pertama, factory memanggil `GameInitializer.initialize()`. Untuk Restart dan Main Lagi, factory memanggil `restart()`. Setelah itu `PlayerController.install` memasang aksi player, `BombManager`, dan `PowerUpManager` ke sesi tersebut.
 
-Semua modul berbagi satu `GameContext` per sesi, berisi map, player, enemy, bomb, explosion, skor, sisa waktu, dan `Lock` bersama. Thread yang membaca atau mengubah isi `GameContext` harus memegang `getLock()`. `GameState` disimpan di `StateMachine` milik `GameEngine`.
+Dalam satu sesi, semua modul memakai `GameContext` yang sama. Isinya map, player, enemy, bomb, explosion, skor, sisa waktu, dan satu `Lock` bersama. Thread mana pun yang membaca atau mengubah isi `GameContext` wajib memegang `getLock()` lebih dulu. `GameState` tidak disimpan di sana, melainkan di `StateMachine` milik `GameEngine`.
 
 ## 8. Konsep OOP dan Design Pattern
 
@@ -229,19 +232,19 @@ Semua modul berbagi satu `GameContext` per sesi, berisi map, player, enemy, bomb
 
 ### Design Pattern (B05)
 
-| Pattern | Alasan | Bagian kode |
+| Pattern | Alasan dipakai | Bagian kode |
 |---|---|---|
-| Strategy | Perilaku gerak, serangan, tampilan, dan sumber input dapat ditukar tanpa mengubah pemakainya | `MovementBehavior`; `AttackPattern`; `GameView`; `KeySource` |
-| Simple Factory | Aturan pembuatan enemy dan bomb terkumpul di satu tempat | `EnemyFactory.createAll`; `BombFactory.create` |
-| State | Tiap kondisi permainan punya input, update, dan tampilan sendiri | `GameStateHandler` dan empat state di `engine/state` |
-| Observer | Pengirim kejadian tidak perlu mengenal penerimanya | `EventBus`, `GameInitializedEvent`, `SessionLogger`; `ExplosionListener` dari `BombManager` ke `EnemyManager` |
-| Adapter | `Player` dan tampilan cukup mengenal interface kecil, bukan seluruh isi `GameContext` | `ContextGameWorld` ke `GameWorld`; `ContextWorldView` ke `WorldView` |
+| Strategy | Cara enemy bergerak, pola serangan boss, tampilan, dan sumber input bisa ditukar tanpa mengubah kelas yang memakainya | `MovementBehavior`; `AttackPattern`; `GameView`; `KeySource` |
+| Simple Factory | Aturan membuat enemy dan bomb cukup ditulis di satu tempat | `EnemyFactory.createAll`; `BombFactory.create` |
+| State | Menu, bermain, pause, dan game over masing-masing punya cara sendiri menangani input, update, dan tampilan | `GameStateHandler` dan empat state di `engine/state` |
+| Observer | Kelas yang mengirim kejadian tidak perlu tahu siapa saja yang mendengarkan | `EventBus`, `GameInitializedEvent`, `SessionLogger`; `ExplosionListener` dari `BombManager` ke `EnemyManager` |
+| Adapter | `Player` dan tampilan cukup mengenal interface kecil, tidak perlu tahu seluruh isi `GameContext` | `ContextGameWorld` ke `GameWorld`; `ContextWorldView` ke `WorldView` |
 
 ### Prinsip SOLID
 
 | Prinsip | Penerapan |
 |---|---|
-| Single Responsibility | Memuat map (`MapLoader`), validasi (`MapValidator`), menyusun sesi (`GameInitializer`), menghitung area ledakan (`BlastCalculator`), dan menggambar (`TilePainter`, `CharacterPainter`) dipisah ke kelas sendiri |
-| Open/Closed | Serangan boss, perilaku enemy, atau jenis bomb baru cukup ditambah sebagai subclass atau implementasi baru, tanpa mengubah `BossEnemy`, `NormalEnemy`, atau `BombManager` |
-| Liskov Substitution | `CLIView` dan `SwingView` dapat saling menggantikan sebagai `GameView` tanpa mengubah `GameEngine` |
-| Dependency Inversion | Logika enemy bergantung pada `CollisionChecker`, bukan `GameMap`; `GameInitializer` menerima dependensinya lewat constructor; `GameEngine` bergantung pada `SessionFactory`, `GameSession`, `GameView`, dan `KeySource` |
+| Single Responsibility | Memuat map (`MapLoader`), memvalidasi map (`MapValidator`), menyusun sesi (`GameInitializer`), menghitung area ledakan (`BlastCalculator`), dan menggambar (`TilePainter`, `CharacterPainter`) masing-masing punya kelas sendiri |
+| Open/Closed | Serangan boss, perilaku enemy, atau jenis bomb baru cukup ditambahkan sebagai subclass atau implementasi baru, tanpa mengubah `BossEnemy`, `NormalEnemy`, atau `BombManager` |
+| Liskov Substitution | `CLIView` dan `SwingView` bisa saling menggantikan sebagai `GameView` tanpa perlu mengubah `GameEngine` |
+| Dependency Inversion | Logika enemy bergantung pada `CollisionChecker`, bukan langsung ke `GameMap`; `GameInitializer` menerima dependensinya lewat constructor; `GameEngine` hanya bergantung pada `SessionFactory`, `GameSession`, `GameView`, dan `KeySource` |
