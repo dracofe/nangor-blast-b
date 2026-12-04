@@ -4,6 +4,8 @@ import nangorblast.TestMaps;
 import nangorblast.common.InvalidMapException;
 import nangorblast.common.MapLoadException;
 import nangorblast.common.Position;
+import nangorblast.map.block.DestructibleBlock;
+import nangorblast.powerup.PowerUpType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,5 +49,36 @@ class MapLoaderTest {
     @Test
     void renderMatchesSource() {
         assertEquals(TestMaps.VALID, loader.loadFromString(TestMaps.VALID).renderToString());
+    }
+
+    @Test
+    void parsesExposedAndHiddenPowerUps() {
+        String custom = String.join("\n",
+                "##############",
+                "#P+fsrhD.....#",
+                "#E.E.E.E.E...#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "#..........BX#",
+                "##############",
+                "; hidden-powerup 7,1=r");
+        GameMap map = loader.loadFromString(custom);
+        assertEquals(PowerUpType.BOMB_UP, map.getTile(2, 1).getPowerUp().getType());
+        assertEquals(PowerUpType.FIRE_UP, map.getTile(3, 1).getPowerUp().getType());
+        assertEquals(PowerUpType.SPEED_UP, map.getTile(4, 1).getPowerUp().getType());
+        assertEquals(PowerUpType.REMOTE_DETONATOR, map.getTile(5, 1).getPowerUp().getType());
+        assertEquals(PowerUpType.HEART, map.getTile(6, 1).getPowerUp().getType());
+        DestructibleBlock d = (DestructibleBlock) map.getBlock(new Position(7, 1));
+        assertEquals(PowerUpType.REMOTE_DETONATOR, d.getHiddenPowerUp().getType());
+    }
+
+    @Test
+    void rejectsDuplicatePlayerBossOrExitSymbols() {
+        String twoPlayers = TestMaps.VALID.replaceFirst("\\.", "P");
+        InvalidMapException ex = assertThrows(InvalidMapException.class, () -> loader.loadFromString(twoPlayers));
+        assertTrue(ex.getValidationErrors().stream().anyMatch(e -> e.contains("Player")), ex.getMessage());
     }
 }

@@ -10,6 +10,8 @@ public final class Keys {
     public static final int LEFT = 0xE003;
     /** Escape sequence yang tidak dikenali. */
     public static final int UNKNOWN_SEQUENCE = 0xE0FF;
+    public static final int BACKSPACE = 8;
+    public static final int DEL = 127;
     public static final int ESC = 27;
     public static final int CTRL_C = 3;
 

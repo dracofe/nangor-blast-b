@@ -2,6 +2,7 @@ package nangorblast.support;
 
 import nangorblast.core.GameContext;
 import nangorblast.view.GameView;
+import nangorblast.view.MapEditorSnapshot;
 import nangorblast.view.WorldView;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public class FakeView implements GameView {
     public volatile boolean opened;
     public volatile boolean closed;
     public volatile int renders;
+    public volatile MapEditorSnapshot lastEditor;
 
     @Override public void open() { opened = true; }
     @Override public void close() { closed = true; }
@@ -48,5 +50,18 @@ public class FakeView implements GameView {
         last = win ? "WIN" : "LOSE";
         this.selected = selected;
         this.message = message;
+    }
+
+    @Override
+    public void showMapSelect(List<String> options, int selected, String activeMapName, String message) {
+        last = "MAP_SELECT";
+        this.selected = selected;
+        this.message = message;
+    }
+
+    @Override
+    public void showMapMaker(MapEditorSnapshot snapshot) {
+        last = "MAP_MAKER";
+        this.lastEditor = snapshot;
     }
 }

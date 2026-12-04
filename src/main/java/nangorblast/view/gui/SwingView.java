@@ -3,6 +3,7 @@ package nangorblast.view.gui;
 import nangorblast.common.TerminalNotSupportedException;
 import nangorblast.core.GameContext;
 import nangorblast.view.GameView;
+import nangorblast.view.MapEditorSnapshot;
 import nangorblast.view.WorldView;
 
 import javax.swing.JFrame;
@@ -98,5 +99,18 @@ public class SwingView implements GameView {
                              int selected, String message) {
         Screen.Kind kind = win ? Screen.Kind.WIN : Screen.Kind.LOSE;
         panel.show(new Screen(kind, ScreenFactory.world(ctx, world), options, selected, message));
+    }
+
+    @Override
+    public void showMapSelect(List<String> options, int selected, String activeMapName, String message) {
+        String combinedMessage = (message != null && !message.isEmpty())
+                ? message
+                : (activeMapName != null && !activeMapName.isEmpty() ? "Map aktif: " + activeMapName : "");
+        panel.show(new Screen(Screen.Kind.MAP_SELECT, null, options, selected, combinedMessage));
+    }
+
+    @Override
+    public void showMapMaker(MapEditorSnapshot snapshot) {
+        panel.show(new Screen(Screen.Kind.MAP_MAKER, null, List.of(), -1, "", snapshot));
     }
 }

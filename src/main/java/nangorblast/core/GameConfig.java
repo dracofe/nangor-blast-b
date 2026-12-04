@@ -109,6 +109,13 @@ public class GameConfig {
         return mapPath;
     }
 
+    public void setMapPath(String mapPath) {
+        if (mapPath == null || mapPath.trim().isEmpty()) {
+            throw new IllegalArgumentException("mapPath tidak boleh kosong");
+        }
+        this.mapPath = mapPath.trim();
+    }
+
     public boolean isInstantBomb() {
         return instantBomb;
     }

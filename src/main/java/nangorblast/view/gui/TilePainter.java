@@ -25,6 +25,9 @@ class TilePainter {
             case 'S' -> lever(g, x, y);
             case 'G' -> gate(g, x, y, true);
             case 'g' -> gate(g, x, y, false);
+            case 'H' -> lava(g, x, y, time);
+            case 'I' -> ice(g, x, y);
+            case 'L' -> laser(g, x, y, time);
             case 'X' -> exit(g, time);
             case '+' -> powerUp(g, x, y, "B+", new Color(0x7C5CFC));
             case 'f' -> powerUp(g, x, y, "R+", new Color(0xF97316));
@@ -163,6 +166,35 @@ class TilePainter {
             g.drawLine(24, 31, 32, 43);
             g.drawLine(32, 31, 24, 43);
         }
+    }
+
+    private void lava(Graphics2D g, int x, int y, double time) {
+        g.setPaint(new java.awt.GradientPaint(0, 0, new Color(0xDC2626), T, T, new Color(0xF97316)));
+        g.fillRect(0, 0, T + 1, T + 1);
+        g.setColor(new Color(0xFDE047));
+        int pulse = (int) (Math.sin(time * 4 + x + y) * 3);
+        g.fillOval(12, 14 + pulse, 14, 10);
+        g.fillOval(30, 30 - pulse, 16, 12);
+    }
+
+    private void ice(Graphics2D g, int x, int y) {
+        g.setPaint(new java.awt.GradientPaint(0, 0, new Color(0xBAE6FD), T, T, new Color(0x67E8F9)));
+        g.fillRect(0, 0, T + 1, T + 1);
+        g.setColor(Color.WHITE);
+        g.setStroke(new BasicStroke(2f));
+        g.drawLine(10, 14, 24, 28);
+        g.drawLine(28, 12, 44, 28);
+        g.drawLine(14, 38, 34, 46);
+    }
+
+    private void laser(Graphics2D g, int x, int y, double time) {
+        floor(g, x, y);
+        g.setColor(new Color(0x3B0764));
+        g.fillRect(4, 22, 8, 12);
+        g.fillRect(T - 12, 22, 8, 12);
+        g.setColor((int) (time * 8) % 2 == 0 ? new Color(0xF43F5E) : new Color(0xFB7185));
+        g.setStroke(new BasicStroke(4f));
+        g.drawLine(12, 28, T - 12, 28);
     }
 
     private void exit(Graphics2D g, double time) {

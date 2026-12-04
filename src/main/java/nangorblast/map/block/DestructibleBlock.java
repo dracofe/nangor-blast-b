@@ -19,6 +19,7 @@ public class DestructibleBlock extends Block {
     public static final double DEFAULT_POWERUP_CHANCE = 0.30;
 
     private PowerUp hiddenPowerUp;
+    private boolean autoAssignedPowerUp;
     private double powerUpProbability;
     private final Random random;
 
@@ -67,7 +68,16 @@ public class DestructibleBlock extends Block {
     }
 
     public void setHiddenPowerUp(PowerUp hiddenPowerUp) {
+        setHiddenPowerUp(hiddenPowerUp, false);
+    }
+
+    public void setHiddenPowerUp(PowerUp hiddenPowerUp, boolean autoAssigned) {
         this.hiddenPowerUp = hiddenPowerUp;
+        this.autoAssignedPowerUp = hiddenPowerUp != null && autoAssigned;
+    }
+
+    public boolean isAutoAssignedPowerUp() {
+        return autoAssignedPowerUp;
     }
 
     public double getPowerUpProbability() {

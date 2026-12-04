@@ -1,12 +1,18 @@
 package nangorblast.view.gui;
 
 import nangorblast.common.Direction;
+import nangorblast.view.MapEditorSnapshot;
 
 import java.util.List;
 
-public record Screen(Kind kind, World world, List<String> lines, int selected, String message) {
+public record Screen(Kind kind, World world, List<String> lines, int selected, String message,
+                     MapEditorSnapshot editor) {
     public enum Kind {
-        MENU, HELP, GAME, PAUSE, WIN, LOSE
+        MENU, HELP, MAP_SELECT, MAP_MAKER, GAME, PAUSE, WIN, LOSE
+    }
+
+    public Screen(Kind kind, World world, List<String> lines, int selected, String message) {
+        this(kind, world, lines, selected, message, null);
     }
 
     public Screen {

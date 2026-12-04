@@ -17,9 +17,9 @@ import java.util.logging.Logger;
 public abstract class BossEnemy extends Enemy {
     private static final Logger LOG = Logger.getLogger(BossEnemy.class.getName());
 
-    public static final double WARNING_SEC = 1.0;
-    public static final double COOLDOWN_SEC = 5.0;
-    public static final double VULNERABLE_SEC = 4.0;
+    public static final double WARNING_SEC = 3.0;
+    public static final double COOLDOWN_SEC = 6.0;
+    public static final double VULNERABLE_SEC = 6.0;
 
     protected int maxHealth;
     protected int currentPhase;

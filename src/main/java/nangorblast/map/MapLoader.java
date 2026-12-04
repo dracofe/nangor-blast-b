@@ -14,7 +14,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Loads map configurations from files, streams, or strings (F07).
@@ -92,13 +94,22 @@ public class MapLoader {
             throw new MapLoadException("Map content is empty");
         }
 
-        // Filter out empty lines or comments starting with ';' or '//'
+        // Extract hidden-powerup metadata comments and filter out empty/comment lines
         List<String> lines = new ArrayList<>();
+        Map<Position, PowerUpType> hiddenPowerUps = new LinkedHashMap<>();
         for (String rawLine : rawLines) {
             String trimmed = rawLine.trim();
-            if (!trimmed.isEmpty() && !trimmed.startsWith(";") && !trimmed.startsWith("//")) {
-                lines.add(trimmed);
+            if (trimmed.isEmpty()) {
+                continue;
             }
+            if (trimmed.startsWith(";")) {
+                parseCommentMetadata(trimmed, hiddenPowerUps);
+                continue;
+            }
+            if (trimmed.startsWith("//")) {
+                continue;
+            }
+            lines.add(trimmed);
         }
 
         if (lines.size() != GameMap.DEFAULT_HEIGHT) {
@@ -108,6 +119,9 @@ public class MapLoader {
 
         GameMap map = new GameMap(GameMap.DEFAULT_WIDTH, GameMap.DEFAULT_HEIGHT);
         List<DestructibleBlock> destructibleBlocks = new ArrayList<>();
+        int playerSpawnCount = 0;
+        int bossSpawnCount = 0;
+        int exitCount = 0;
 
         for (int y = 0; y < lines.size(); y++) {
             String row = lines.get(y);
@@ -119,18 +133,81 @@ public class MapLoader {
             for (int x = 0; x < row.length(); x++) {
                 char symbol = row.charAt(x);
                 Position pos = new Position(x, y);
+                if (symbol == 'P') {
+                    playerSpawnCount++;
+                } else if (symbol == 'B') {
+                    bossSpawnCount++;
+                } else if (symbol == 'X') {
+                    exitCount++;
+                }
 
                 parseSymbol(symbol, pos, map, destructibleBlocks);
             }
         }
 
-        // Guarantee at least one Remote Detonator in Destructible Blocks (Spec 866)
-        ensureGuaranteedRemoteDetonator(destructibleBlocks);
+        applyHiddenPowerUps(map, hiddenPowerUps);
 
-        // Validate the loaded map
-        validator.validateOrThrow(map);
+        // Guarantee at least one Remote Detonator in Destructible Blocks (Spec 866)
+        ensureGuaranteedRemoteDetonator(map, destructibleBlocks);
+
+        // Validate the loaded map and include duplicate single-entity symbol errors
+        List<String> errors = new ArrayList<>();
+        if (playerSpawnCount > 1) {
+            errors.add("Map must have exactly 1 Player spawn, but found " + playerSpawnCount);
+        }
+        if (bossSpawnCount > 1) {
+            errors.add("Map must have exactly 1 Boss spawn, but found " + bossSpawnCount);
+        }
+        if (exitCount > 1) {
+            errors.add("Map must have exactly 1 Exit, but found " + exitCount);
+        }
+
+        MapValidator.ValidationResult result = validator.validate(map);
+        errors.addAll(result.getErrors());
+        if (!errors.isEmpty()) {
+            throw new InvalidMapException("Map validation failed", errors);
+        }
 
         return map;
+    }
+
+    private void parseCommentMetadata(String commentLine, Map<Position, PowerUpType> hiddenPowerUps)
+            throws MapLoadException {
+        String body = commentLine.substring(1).trim();
+        if (!body.startsWith("hidden-powerup")) {
+            return;
+        }
+        String spec = body.substring("hidden-powerup".length()).trim();
+        String[] parts = spec.split("=", 2);
+        if (parts.length != 2 || parts[1].trim().length() != 1) {
+            throw new MapLoadException("Invalid hidden-powerup metadata: " + commentLine);
+        }
+        String[] coords = parts[0].trim().split(",", 2);
+        if (coords.length != 2) {
+            throw new MapLoadException("Invalid hidden-powerup coordinates: " + commentLine);
+        }
+        try {
+            int x = Integer.parseInt(coords[0].trim());
+            int y = Integer.parseInt(coords[1].trim());
+            PowerUpType type = PowerUpType.fromSymbol(parts[1].trim().charAt(0));
+            if (x < 0 || x >= GameMap.DEFAULT_WIDTH || y < 0 || y >= GameMap.DEFAULT_HEIGHT || type == null) {
+                throw new MapLoadException("Invalid hidden-powerup entry: " + commentLine);
+            }
+            hiddenPowerUps.put(new Position(x, y), type);
+        } catch (NumberFormatException e) {
+            throw new MapLoadException("Invalid hidden-powerup coordinates: " + commentLine, e);
+        }
+    }
+
+    private void applyHiddenPowerUps(GameMap map, Map<Position, PowerUpType> hiddenPowerUps)
+            throws MapLoadException {
+        for (Map.Entry<Position, PowerUpType> entry : hiddenPowerUps.entrySet()) {
+            Position pos = entry.getKey();
+            if (!(map.getBlock(pos) instanceof DestructibleBlock dBlock)) {
+                throw new MapLoadException("Hidden power-up at " + pos + " requires a Destructible Block ('D')");
+            }
+            dBlock.setHiddenPowerUp(new PowerUp(pos, entry.getValue()), false);
+        }
     }
 
     private void parseSymbol(char symbol, Position pos, GameMap map, List<DestructibleBlock> destructibleBlocks) {
@@ -224,11 +301,30 @@ public class MapLoader {
                 break;
 
             default:
-                throw new MapLoadException(String.format("Unknown map symbol '%c' at position %s", symbol, pos));
+                PowerUpType powerUpType = PowerUpType.fromSymbol(symbol);
+                if (powerUpType != null) {
+                    tile = new Tile(pos, TileType.WALKABLE);
+                    tile.setPowerUp(new PowerUp(pos, powerUpType));
+                    map.setTile(pos, tile);
+                } else {
+                    throw new MapLoadException(String.format("Unknown map symbol '%c' at position %s", symbol, pos));
+                }
+                break;
         }
     }
 
-    private void ensureGuaranteedRemoteDetonator(List<DestructibleBlock> destructibleBlocks) {
+    private void ensureGuaranteedRemoteDetonator(GameMap map, List<DestructibleBlock> destructibleBlocks) {
+        // Check if any exposed Remote Detonator already exists on the map
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
+                Tile tile = map.getTile(x, y);
+                if (tile != null && tile.hasPowerUp()
+                        && tile.getPowerUp().getType() == PowerUpType.REMOTE_DETONATOR) {
+                    return;
+                }
+            }
+        }
+
         if (destructibleBlocks.isEmpty()) {
             return;
         }
@@ -241,8 +337,17 @@ public class MapLoader {
             }
         }
 
-        // Assign Remote Detonator to the first available destructible block
+        // Assign Remote Detonator to the first reachable destructible block (or first available)
         DestructibleBlock targetBlock = destructibleBlocks.get(0);
-        targetBlock.setHiddenPowerUp(new PowerUp(targetBlock.getPosition(), PowerUpType.REMOTE_DETONATOR));
+        Position playerSpawn = map.getPlayerSpawn();
+        if (playerSpawn != null) {
+            for (DestructibleBlock candidate : destructibleBlocks) {
+                if (validator.isPathPossible(map, playerSpawn, candidate.getPosition())) {
+                    targetBlock = candidate;
+                    break;
+                }
+            }
+        }
+        targetBlock.setHiddenPowerUp(new PowerUp(targetBlock.getPosition(), PowerUpType.REMOTE_DETONATOR), true);
     }
 }

@@ -1,15 +1,22 @@
 package nangorblast.engine;
 
 import nangorblast.common.GameInitializationException;
+import nangorblast.engine.state.MapMakerState;
+import nangorblast.engine.state.MenuOption;
 import nangorblast.input.InputAction;
 import nangorblast.input.InputHandler;
+import nangorblast.map.MapRepository;
 import nangorblast.support.FakeSession;
 import nangorblast.support.FakeView;
 import nangorblast.support.ScriptedKeySource;
+import nangorblast.view.MapEditorSnapshot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -83,7 +90,7 @@ class GameEngineFlowTest {
         assertEquals("MENU", view.last);
         press(InputAction.MOVE_UP);
         press(InputAction.MOVE_UP);
-        assertEquals(2, view.selected); // 1 -> 0 -> wrap ke 2 (Exit)
+        assertEquals(MenuOption.EXIT.ordinal(), view.selected); // 1 -> 0 -> wrap ke Exit
     }
 
     @Test
@@ -268,5 +275,131 @@ class GameEngineFlowTest {
         engine.awaitTermination(); // Ctrl+C (3) mengakhiri
         assertTrue(view.opened);
         assertTrue(view.closed);
+    }
+
+    @Test
+    void mapMakerValidatesBlocksInvalidSaveAndSavesValidMap(@TempDir Path tempDir) throws Exception {
+        AtomicReference<String> activePath = new AtomicReference<>("config/maps/default-map.txt");
+        GameEngine editorEngine = new GameEngine(
+                () -> new FakeSession(),
+                view,
+                input,
+                new GameTimer(10),
+                new ConcurrencyManager(),
+                50,
+                new MapRepository(tempDir),
+                activePath::get,
+                activePath::set);
+        try {
+            // Navigate from MENU to MAP_MAKER (index 3)
+            for (int i = 0; i < MenuOption.MAP_MAKER.ordinal(); i++) {
+                input.offer(InputAction.MOVE_DOWN);
+            }
+            input.offer(InputAction.CONFIRM);
+            editorEngine.tick(0.1);
+            assertEquals(GameState.MAP_MAKER, editorEngine.getState());
+            assertEquals("MAP_MAKER", view.last);
+
+            // Attempting to save an empty map is blocked with validation errors
+            input.offer(InputAction.SAVE_MAP);
+            editorEngine.tick(0.1);
+            assertEquals(MapEditorSnapshot.Mode.EDIT, view.lastEditor.mode());
+            assertFalse(view.lastEditor.valid());
+            assertFalse(view.lastEditor.messages().isEmpty());
+
+            // Helper to select a specific tool
+            // Place P at (1,1), r at (2,1), 5x E at (4..8, 1), B at (11,8), X at (12,8)
+            selectTool(editorEngine, MapMakerState.Tool.PLAYER);
+            input.offer(InputAction.CONFIRM); // (1,1)
+            input.offer(InputAction.MOVE_RIGHT);
+            selectTool(editorEngine, MapMakerState.Tool.POWERUP_REMOTE);
+            input.offer(InputAction.CONFIRM); // (2,1)
+
+            selectTool(editorEngine, MapMakerState.Tool.ENEMY);
+            for (int x = 3; x <= 7; x++) {
+                input.offer(InputAction.MOVE_RIGHT);
+                input.offer(InputAction.CONFIRM);
+            }
+            // Move to (11, 8) for Boss
+            for (int x = 7; x < 11; x++) input.offer(InputAction.MOVE_RIGHT);
+            for (int y = 1; y < 8; y++) input.offer(InputAction.MOVE_DOWN);
+            selectTool(editorEngine, MapMakerState.Tool.BOSS);
+            input.offer(InputAction.CONFIRM);
+            // Move to (12, 8) for Exit
+            input.offer(InputAction.MOVE_RIGHT);
+            selectTool(editorEngine, MapMakerState.Tool.EXIT);
+            input.offer(InputAction.CONFIRM);
+
+            input.offer(InputAction.VALIDATE_MAP);
+            editorEngine.tick(0.1);
+            assertTrue(view.lastEditor.valid(), view.lastEditor.messages().toString());
+
+            // Save map
+            input.offer(InputAction.SAVE_MAP);
+            editorEngine.tick(0.1);
+            assertEquals(MapEditorSnapshot.Mode.SAVE_PROMPT, view.lastEditor.mode());
+            input.offer(InputAction.CONFIRM);
+            editorEngine.tick(0.1);
+            assertEquals(MapEditorSnapshot.Mode.EDIT, view.lastEditor.mode());
+            assertTrue(Files.exists(Path.of(activePath.get())));
+
+            input.offer(InputAction.BACK);
+            editorEngine.tick(0.1);
+            assertEquals(GameState.MENU, editorEngine.getState());
+        } finally {
+            editorEngine.shutdown();
+        }
+    }
+
+    @Test
+    void mapSelectRejectsInvalidMapAndStartsValidMap(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a-invalid.txt"), "###\n#P#\n###");
+        Files.writeString(tempDir.resolve("b-valid.txt"), nangorblast.TestMaps.VALID);
+
+        AtomicReference<String> activePath = new AtomicReference<>("config/maps/default-map.txt");
+        GameEngine selectEngine = new GameEngine(
+                () -> new FakeSession(),
+                view,
+                input,
+                new GameTimer(10),
+                new ConcurrencyManager(),
+                50,
+                new MapRepository(tempDir),
+                activePath::get,
+                activePath::set);
+        try {
+            for (int i = 0; i < MenuOption.SELECT_MAP.ordinal(); i++) {
+                input.offer(InputAction.MOVE_DOWN);
+            }
+            input.offer(InputAction.CONFIRM);
+            selectEngine.tick(0.1);
+            assertEquals(GameState.MAP_SELECT, selectEngine.getState());
+            assertEquals("MAP_SELECT", view.last);
+
+            // First entry is a-invalid.txt -> blocked
+            input.offer(InputAction.CONFIRM);
+            selectEngine.tick(0.1);
+            assertEquals(GameState.MAP_SELECT, selectEngine.getState());
+            assertFalse(view.message.isEmpty());
+
+            // Move to b-valid.txt -> starts game and updates active path
+            input.offer(InputAction.MOVE_DOWN);
+            input.offer(InputAction.CONFIRM);
+            selectEngine.tick(0.1);
+            assertEquals(GameState.PLAYING, selectEngine.getState());
+            assertTrue(activePath.get().endsWith("b-valid.txt"));
+        } finally {
+            selectEngine.shutdown();
+        }
+    }
+
+    private void selectTool(GameEngine targetEngine, MapMakerState.Tool targetTool) {
+        targetEngine.tick(0.05);
+        int current = view.lastEditor.selectedToolIndex();
+        int total = MapMakerState.Tool.values().length;
+        int steps = (targetTool.ordinal() - current + total) % total;
+        for (int i = 0; i < steps; i++) {
+            input.offer(InputAction.TOOL_NEXT);
+        }
     }
 }

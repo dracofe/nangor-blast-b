@@ -11,6 +11,7 @@ import nangorblast.engine.InitializerSessionFactory;
 import nangorblast.input.InputHandler;
 import nangorblast.input.KeySource;
 import nangorblast.input.StdinKeySource;
+import nangorblast.map.MapRepository;
 import nangorblast.player.PlayerController;
 import nangorblast.view.CLIView;
 import nangorblast.view.GameView;
@@ -52,7 +53,10 @@ public class Main {
                 new InputHandler(keys),
                 new GameTimer(config.getTimeLimitSec()),
                 new ConcurrencyManager(),
-                config.getTickRateMs());
+                config.getTickRateMs(),
+                new MapRepository(),
+                config::getMapPath,
+                config::setMapPath);
 
         Runtime.getRuntime().addShutdownHook(new Thread(engine::shutdown, "engine-shutdown"));
         try {
