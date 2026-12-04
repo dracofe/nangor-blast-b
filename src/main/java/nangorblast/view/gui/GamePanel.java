@@ -1,9 +1,11 @@
 package nangorblast.view.gui;
 
 import nangorblast.common.Direction;
+import nangorblast.view.MapEditorSnapshot;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -59,7 +61,8 @@ public class GamePanel extends JPanel {
     }
 
     private void tickAnimation() {
-        if (screen.kind() == Screen.Kind.GAME || screen.kind() == Screen.Kind.MENU) {
+        if (screen.kind() == Screen.Kind.GAME || screen.kind() == Screen.Kind.MENU
+                || screen.kind() == Screen.Kind.MAP_MAKER) {
             time += 0.033;
         }
     }
@@ -84,6 +87,8 @@ public class GamePanel extends JPanel {
         switch (current.kind()) {
             case MENU -> paintMenu(g, current);
             case HELP -> paintHelp(g, current);
+            case MAP_SELECT -> paintMapSelect(g, current);
+            case MAP_MAKER -> paintMapMaker(g, current);
             case PAUSE -> paintDialog(g, current, "PAUSED", "", GOLD);
             case WIN -> paintDialog(g, current, "KAMU MENANG!", scoreText(current), MINT);
             case LOSE -> paintDialog(g, current, "KAMU KALAH", scoreText(current), CORAL);
@@ -184,10 +189,133 @@ public class GamePanel extends JPanel {
         g.setFont(font(Font.BOLD, 20));
         g.setColor(GOLD);
         centered(g, "~ Blue Resort ~", BASE_WIDTH / 2, 150);
-        paintOptions(g, current, 375);
+        int top = current.lines().size() > 3 ? 305 : 375;
+        paintOptions(g, current, top);
         g.setFont(font(Font.PLAIN, 16));
         g.setColor(SAND);
         centered(g, "W/S atau panah: pilih      Enter: konfirmasi", BASE_WIDTH / 2, BASE_HEIGHT - 30);
+    }
+
+    private void paintMapSelect(Graphics2D g, Screen current) {
+        g.setColor(new Color(30, 16, 56, 220));
+        g.fillRoundRect(60, 25, BASE_WIDTH - 120, BASE_HEIGHT - 50, 36, 36);
+        g.setColor(GOLD);
+        g.setFont(font(Font.BOLD, 34));
+        centered(g, "PILIH MAP", BASE_WIDTH / 2, 78);
+        paintOptions(g, current, 155);
+        g.setFont(font(Font.PLAIN, 16));
+        g.setColor(SAND);
+        centered(g, "W/S atau panah: pilih   Enter: mainkan   Esc: kembali", BASE_WIDTH / 2, BASE_HEIGHT - 42);
+    }
+
+    private void paintMapMaker(Graphics2D g, Screen current) {
+        MapEditorSnapshot snap = current.editor();
+        if (snap == null) {
+            return;
+        }
+        g.setPaint(new GradientPaint(0, 0, DEEP, 0, HUD_HEIGHT, NAVY));
+        g.fillRect(0, 0, BASE_WIDTH, HUD_HEIGHT);
+
+        g.setFont(font(Font.BOLD, 20));
+        g.setColor(GOLD);
+        g.drawString("MAP MAKER  [" + snap.currentMapName() + "]", 18, 28);
+
+        g.setFont(font(Font.BOLD, 14));
+        g.setColor(snap.valid() ? MINT : CORAL);
+        String counts = String.format("P:%d/1  E:%d/5  B:%d/1  X:%d/1  r:%d  %s",
+                snap.playerCount(), snap.enemyCount(), snap.bossCount(), snap.exitCount(),
+                snap.remoteDetonatorCount(), snap.valid() ? "VALID" : "BELUM VALID");
+        rightAligned(g, counts, BASE_WIDTH - 18, 28);
+
+        g.setFont(font(Font.PLAIN, 14));
+        g.setColor(SAND);
+        String toolLabel = snap.toolLabels().isEmpty()
+                ? ""
+: snap.toolLabels().get(snap.selectedToolIndex());
+        g.drawString("Alat: " + toolLabel, 18, 52);
+
+        String helpLine1 = "WASD/Panah: gerak  [/]: alat  Spasi/Enter: pasang  C: hapus";
+        String helpLine2 = "V: validasi  K: simpan  L: muat  N: baru  Esc: menu";
+        FontMetrics fm = g.getFontMetrics();
+        int rightMargin = 18;
+        int x1 = Math.max(18, getWidth() - rightMargin - fm.stringWidth(helpLine1));
+        int x2 = Math.max(18, getWidth() - rightMargin - fm.stringWidth(helpLine2));
+
+        g.setColor(GOLD);
+        g.drawString(helpLine1, x1, 52);
+        g.drawString(helpLine2, x2, 68);
+
+        if (!snap.messages().isEmpty()) {
+            String statusMsg = snap.messages().get(0);
+            g.setColor(snap.valid() ? MINT : CORAL);
+            g.drawString(statusMsg, 18, 74);
+        }
+        double size = Math.min(BASE_WIDTH / (double) snap.width(), TILE * 10 / (double) snap.height());
+        Graphics2D w = (Graphics2D) g.create();
+        w.translate(0, HUD_HEIGHT);
+        w.scale(size / TILE, size / TILE);
+        for (int y = 0; y < snap.height(); y++) {
+            for (int x = 0; x < snap.width(); x++) {
+                char sym = snap.tileAt(x, y);
+                boolean isEntity = sym == 'P' || sym == 'E' || sym == 'B';
+                painter.paintTile(at(w, x, y), isEntity ? '.' : sym, x, y, time);
+                if (isEntity) {
+                    painter.paintSprite(at(w, x, y), sym, Direction.DOWN, time);
+                }
+                char hidden = snap.hiddenPowerUpAt(x, y);
+                if (hidden != ' ') {
+                    w.setColor(GOLD);
+                    w.setFont(font(Font.BOLD, 13));
+                    w.drawString(String.valueOf(hidden), x * TILE + 6, y * TILE + 18);
+                }
+                if (x == snap.cursorX() && y == snap.cursorY()) {
+                    w.setColor(GOLD);
+                    w.setStroke(new BasicStroke(4f));
+                    w.drawRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+                }
+            }
+        }
+        w.dispose();
+
+        if (snap.mode() != MapEditorSnapshot.Mode.EDIT) {
+            paintEditorModal(g, snap);
+        }
+    }
+
+    private void paintEditorModal(Graphics2D g, MapEditorSnapshot snap) {
+        g.setColor(new Color(5, 15, 35, 195));
+        g.fillRect(0, HUD_HEIGHT, BASE_WIDTH, BASE_HEIGHT - HUD_HEIGHT);
+        g.setColor(DEEP);
+        g.fillRoundRect(BASE_WIDTH / 2 - 240, 160, 480, 360, 28, 28);
+        g.setColor(GOLD);
+        g.setFont(font(Font.BOLD, 28));
+        if (snap.mode() == MapEditorSnapshot.Mode.SAVE_PROMPT) {
+            centered(g, "SIMPAN MAP", BASE_WIDTH / 2, 215);
+            g.setColor(SAND);
+            g.setFont(font(Font.PLAIN, 18));
+            centered(g, "Nama file:", BASE_WIDTH / 2, 275);
+            g.setColor(NAVY);
+            g.fillRoundRect(BASE_WIDTH / 2 - 170, 295, 340, 44, 14, 14);
+            g.setColor(GOLD);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+            centered(g, snap.filenameInput() + "_.txt", BASE_WIDTH / 2, 325);
+            g.setColor(SAND);
+            g.setFont(font(Font.PLAIN, 15));
+            centered(g, "Enter: simpan   Esc: batal", BASE_WIDTH / 2, 470);
+        } else {
+            centered(g, "MUAT MAP", BASE_WIDTH / 2, 215);
+            int y = 265;
+            g.setFont(font(Font.BOLD, 18));
+            for (int i = 0; i < Math.min(5, snap.fileOptions().size()); i++) {
+                boolean active = i == snap.selectedFileIndex();
+                g.setColor(active ? GOLD : SAND);
+                centered(g, (active ? "> " : "  ") + snap.fileOptions().get(i), BASE_WIDTH / 2, y);
+                y += 38;
+            }
+            g.setColor(SAND);
+            g.setFont(font(Font.PLAIN, 15));
+            centered(g, "Enter: muat   Esc: batal", BASE_WIDTH / 2, 475);
+        }
     }
 
     private void portrait(Graphics2D g, int x, int y, double scale, char symbol) {
@@ -234,10 +362,11 @@ public class GamePanel extends JPanel {
 
     private void paintOptions(Graphics2D g, Screen current, int top) {
         g.setFont(font(Font.BOLD, 22));
+        int step = current.lines().size() > 4 ? 46 : 52;
         int y = top;
         for (int i = 0; i < current.lines().size(); i++) {
             boolean active = i == current.selected();
-            int width = current.kind() == Screen.Kind.MENU ? 130 : 160;
+            int width = current.kind() == Screen.Kind.MENU ? 130 : (current.kind() == Screen.Kind.MAP_SELECT ? 230 : 160);
             if (active) {
                 g.setColor(GOLD);
                 g.fillRoundRect(BASE_WIDTH / 2 - width, y - 28, width * 2, 40, 20, 20);
@@ -248,7 +377,7 @@ public class GamePanel extends JPanel {
             }
             g.setColor(active ? NAVY : SAND);
             centered(g, current.lines().get(i), BASE_WIDTH / 2, y);
-            y += 52;
+            y += step;
         }
         g.setFont(font(Font.BOLD, 16));
         g.setColor(CORAL);

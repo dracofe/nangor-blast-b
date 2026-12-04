@@ -85,4 +85,26 @@ class CLIViewTest {
         assertTrue(out.contains("> Exit"));
         assertTrue(out.contains("Input tidak valid"));
     }
+
+    @Test
+    void mapSelectAndMapMakerRenderCleanly() {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        CLIView cli = view(buf);
+        cli.showMapSelect(List.of("default-map.txt [VALID]"), 0, "default-map.txt", "");
+        assertTrue(buf.toString().contains("PILIH MAP"));
+        assertTrue(buf.toString().contains("> default-map.txt [VALID]"));
+
+        buf.reset();
+        String grid = "#".repeat(14) + ("#" + ".".repeat(12) + "#").repeat(8) + "#".repeat(14);
+        String hidden = " ".repeat(140);
+        MapEditorSnapshot snap = new MapEditorSnapshot(
+                14, 10, grid, hidden, 1, 1, List.of("Walkable (.)"), 0, "desc",
+                1, 5, 1, 1, 1, MapEditorSnapshot.Mode.EDIT, List.of(), 0, "", "custom-map-1",
+                true, List.of("Map VALID!"));
+        cli.showMapMaker(snap);
+        String editorOut = buf.toString();
+        assertTrue(editorOut.contains("MAP MAKER (14x10)"));
+        assertTrue(editorOut.contains("[.]"));
+        assertTrue(editorOut.contains("Map VALID!"));
+    }
 }

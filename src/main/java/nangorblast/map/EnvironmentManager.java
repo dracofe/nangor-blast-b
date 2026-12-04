@@ -28,10 +28,22 @@ public class EnvironmentManager {
         }
     }
 
+    public void unregisterSwitch(Position pos) {
+        if (pos != null) {
+            switchPositions.remove(pos);
+        }
+    }
+
     public void registerGate(Tile gateTile) {
         if (gateTile != null && !gateTiles.contains(gateTile)) {
             gateTiles.add(gateTile);
             gateTile.setGateState(currentGlobalGateState);
+        }
+    }
+
+    public void unregisterGate(Position pos) {
+        if (pos != null) {
+            gateTiles.removeIf(tile -> pos.equals(tile.getPosition()));
         }
     }
 

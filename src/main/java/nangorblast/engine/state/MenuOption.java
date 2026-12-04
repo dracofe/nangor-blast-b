@@ -2,10 +2,12 @@ package nangorblast.engine.state;
 
 import nangorblast.common.InvalidInputException;
 
-/** Pilihan menu utama (F09.1.1). */
+/** Pilihan menu utama (F09.1.1 & B03). */
 public enum MenuOption {
     START_GAME("Start Game"),
     HOW_TO_PLAY("How to Play"),
+    SELECT_MAP("Select Map"),
+    MAP_MAKER("Map Maker"),
     EXIT("Exit");
 
     private final String label;

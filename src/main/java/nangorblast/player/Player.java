@@ -21,7 +21,7 @@ public class Player extends Entity {
     public static final int MAX_BOMB_CAPACITY = 3;
     public static final int INITIAL_BLAST_RANGE = 1;
     public static final int MAX_BLAST_RANGE = 5;
-    public static final double DEFAULT_SPEED = 4.0;
+    public static final double DEFAULT_SPEED = 6.0;
     public static final double INVULNERABLE_SEC = 1.5;
 
     private final Position spawnPoint;

@@ -26,6 +26,7 @@ public class InputHandler {
     private final KeySource source;
     private final Map<Integer, InputAction> keyMap;
     private final BlockingQueue<InputAction> keyQueue = new LinkedBlockingQueue<>(QUEUE_CAPACITY);
+    private final BlockingQueue<Integer> rawKeyQueue = new LinkedBlockingQueue<>(QUEUE_CAPACITY);
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile Thread inputThread;
 
@@ -60,6 +61,14 @@ public class InputHandler {
         m.put((int) '\n', InputAction.CONFIRM);
         m.put((int) '\r', InputAction.CONFIRM);
         m.put(Keys.CTRL_C, InputAction.QUIT);
+        m.put((int) '[', InputAction.TOOL_PREV);
+        m.put((int) ']', InputAction.TOOL_NEXT);
+        m.put((int) 'c', InputAction.CLEAR_TILE);
+        m.put((int) 'v', InputAction.VALIDATE_MAP);
+        m.put((int) 'k', InputAction.SAVE_MAP);
+        m.put((int) 'l', InputAction.LOAD_MAP);
+        m.put((int) 'n', InputAction.NEW_MAP);
+        m.put(Keys.ESC, InputAction.BACK);
         return m;
     }
 
@@ -87,6 +96,7 @@ public class InputHandler {
                     offer(InputAction.QUIT);
                     break;
                 }
+                rawKeyQueue.offer(key);
                 offer(translate(key));
             }
         } catch (IOException e) {
@@ -131,14 +141,25 @@ public class InputHandler {
         return out;
     }
 
+    /** Mengambil karakter/kode tombol mentah yang menunggu (dipakai untuk input teks di Map Maker). */
+    public List<Integer> drainRawKeys() {
+        List<Integer> out = new ArrayList<>();
+        rawKeyQueue.drainTo(out);
+        return out;
+    }
+
     public void clear() {
         keyQueue.removeIf(action -> action != InputAction.QUIT);
+        rawKeyQueue.clear();
     }
 
     /** Daftar kontrol untuk layar How to Play, dibangun dari keyMap sehingga selalu sesuai kenyataan. */
     public List<String> describeControls() {
         Map<InputAction, java.util.SortedSet<String>> keysByAction = new TreeMap<>();
         for (Map.Entry<Integer, InputAction> e : keyMap.entrySet()) {
+            if (isEditorOnly(e.getValue())) {
+                continue;
+            }
             keysByAction.computeIfAbsent(e.getValue(), k -> new java.util.TreeSet<>()).add(keyName(e.getKey()));
         }
         List<String> lines = new ArrayList<>();
@@ -146,6 +167,13 @@ public class InputHandler {
             lines.add(String.format("%-22s : %s", label(e.getKey()), String.join(", ", e.getValue())));
         }
         return lines;
+    }
+
+    private static boolean isEditorOnly(InputAction a) {
+        return switch (a) {
+            case TOOL_PREV, TOOL_NEXT, CLEAR_TILE, VALIDATE_MAP, SAVE_MAP, LOAD_MAP, NEW_MAP, BACK -> true;
+            default -> false;
+        };
     }
 
     private static String label(InputAction a) {
@@ -162,6 +190,14 @@ public class InputHandler {
             case PAUSE -> "Pause / lanjut";
             case CONFIRM -> "Konfirmasi (menu)";
             case QUIT -> "Keluar paksa";
+            case TOOL_PREV -> "Alat sebelumnya";
+            case TOOL_NEXT -> "Alat berikutnya";
+            case CLEAR_TILE -> "Hapus tile";
+            case VALIDATE_MAP -> "Validasi map";
+            case SAVE_MAP -> "Simpan map";
+            case LOAD_MAP -> "Muat map";
+            case NEW_MAP -> "Map baru";
+            case BACK -> "Kembali";
             case UNKNOWN -> "Tidak dikenal";
         };
     }
@@ -172,6 +208,7 @@ public class InputHandler {
             case Keys.DOWN -> "Panah bawah";
             case Keys.LEFT -> "Panah kiri";
             case Keys.RIGHT -> "Panah kanan";
+            case Keys.ESC -> "Esc";
             case Keys.CTRL_C -> "Ctrl+C";
             case ' ' -> "Spasi";
             case '\n', '\r' -> "Enter";

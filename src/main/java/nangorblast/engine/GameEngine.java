@@ -3,11 +3,14 @@ package nangorblast.engine;
 import nangorblast.core.GameContext;
 import nangorblast.engine.state.GameOverState;
 import nangorblast.engine.state.GameStateHandler;
+import nangorblast.engine.state.MapMakerState;
+import nangorblast.engine.state.MapSelectState;
 import nangorblast.engine.state.MenuState;
 import nangorblast.engine.state.PausedState;
 import nangorblast.engine.state.PlayingState;
 import nangorblast.input.InputAction;
 import nangorblast.input.InputHandler;
+import nangorblast.map.MapRepository;
 import nangorblast.view.GameView;
 
 import java.util.EnumMap;
@@ -17,6 +20,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -33,6 +38,9 @@ public class GameEngine {
     private final InputHandler inputHandler;
     private final GameTimer timer;
     private final ConcurrencyManager concurrency;
+    private final MapRepository mapRepository;
+    private final Supplier<String> mapPathGetter;
+    private final Consumer<String> mapPathSetter;
     private final Lock idleLock = new ReentrantLock(); // dipakai saat belum ada sesi (menu)
     private final StateMachine<GameState> machine;
     private final Map<GameState, GameStateHandler> handlers = new EnumMap<>(GameState.class);
@@ -45,21 +53,36 @@ public class GameEngine {
     private volatile GameSession session;
     private String notice = "";
 
-    @SuppressWarnings("this-escape")
     public GameEngine(SessionFactory sessionFactory, GameView view, InputHandler inputHandler,
                       GameTimer timer, ConcurrencyManager concurrency, int tickRateMs) {
+        this(sessionFactory, view, inputHandler, timer, concurrency, tickRateMs,
+                new MapRepository(), () -> MapRepository.DEFAULT_MAP_FILENAME, path -> { });
+    }
+
+    @SuppressWarnings("this-escape")
+    public GameEngine(SessionFactory sessionFactory, GameView view, InputHandler inputHandler,
+                      GameTimer timer, ConcurrencyManager concurrency, int tickRateMs,
+                      MapRepository mapRepository, Supplier<String> mapPathGetter,
+                      Consumer<String> mapPathSetter) {
         this.sessionFactory = sessionFactory;
         this.view = view;
         this.inputHandler = inputHandler;
         this.timer = timer;
         this.concurrency = concurrency;
+        this.mapRepository = mapRepository != null ? mapRepository : new MapRepository();
+        this.mapPathGetter = mapPathGetter != null ? mapPathGetter : () -> MapRepository.DEFAULT_MAP_FILENAME;
+        this.mapPathSetter = mapPathSetter != null ? mapPathSetter : path -> { };
         this.machine = new StateMachine<>(GameState.class, GameState.MENU)
-                .allow(GameState.MENU, GameState.PLAYING)
+                .allow(GameState.MENU, GameState.PLAYING, GameState.MAP_SELECT, GameState.MAP_MAKER)
+                .allow(GameState.MAP_SELECT, GameState.MENU, GameState.PLAYING)
+                .allow(GameState.MAP_MAKER, GameState.MENU, GameState.PLAYING)
                 .allow(GameState.PLAYING, GameState.PAUSED, GameState.WIN, GameState.LOSE)
                 .allow(GameState.PAUSED, GameState.PLAYING, GameState.MENU)
                 .allow(GameState.WIN, GameState.PLAYING, GameState.MENU)
                 .allow(GameState.LOSE, GameState.PLAYING, GameState.MENU);
         handlers.put(GameState.MENU, new MenuState(this));
+        handlers.put(GameState.MAP_SELECT, new MapSelectState(this));
+        handlers.put(GameState.MAP_MAKER, new MapMakerState(this));
         handlers.put(GameState.PLAYING, new PlayingState(this));
         handlers.put(GameState.PAUSED, new PausedState(this));
         handlers.put(GameState.WIN, new GameOverState(this, GameState.WIN));
@@ -165,6 +188,26 @@ public class GameEngine {
         context = null;
         session = null;
         changeState(GameState.MENU);
+    }
+
+    public void openMapSelect() {
+        changeState(GameState.MAP_SELECT);
+    }
+
+    public void openMapMaker() {
+        changeState(GameState.MAP_MAKER);
+    }
+
+    public void selectMapPath(String mapPath) {
+        mapPathSetter.accept(mapPath);
+    }
+
+    public String getActiveMapPath() {
+        return mapPathGetter.get();
+    }
+
+    public MapRepository getMapRepository() {
+        return mapRepository;
     }
 
     /**

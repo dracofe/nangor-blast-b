@@ -4,6 +4,7 @@ import nangorblast.common.Direction;
 import nangorblast.core.GameContext;
 import nangorblast.support.Ctx;
 import nangorblast.support.FakeWorld;
+import nangorblast.view.MapEditorSnapshot;
 import nangorblast.view.Renderable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +39,7 @@ class GamePanelTest {
     }
 
     @ParameterizedTest
-    @ValueSource(chars = {'#', 'D', 'R', 'W', 'S', 'G', 'g', 'X', '+', 'f', 's', 'r', 'h'})
+    @ValueSource(chars = {'#', 'D', 'R', 'W', 'S', 'G', 'g', 'H', 'I', 'L', 'X', '+', 'f', 's', 'r', 'h'})
     void everyTileLooksDifferentFromFloor(char symbol) {
         assertFalse(Arrays.equals(paint(game(".", List.of()), 400, 350),
                 paint(game(String.valueOf(symbol), List.of()), 400, 350)));
@@ -95,5 +96,17 @@ class GamePanelTest {
         Screen turned = new Screen(Screen.Kind.GAME,
                 new Screen.World(1, 1, ".", down.world().sprites(), hud), List.of(), -1, "");
         assertFalse(Arrays.equals(paint(down, 784, 652), paint(turned, 784, 652)));
+    }
+
+    @Test
+    void mapMakerScreenPaintsWithEditorSnapshot() {
+        String grid = "#".repeat(14) + ("#" + ".".repeat(12) + "#").repeat(8) + "#".repeat(14);
+        String hidden = " ".repeat(140);
+        MapEditorSnapshot snap = new MapEditorSnapshot(
+                14, 10, grid, hidden, 1, 1, List.of("Walkable (.)"), 0, "desc",
+                1, 5, 1, 1, 1, MapEditorSnapshot.Mode.EDIT, List.of(), 0, "", "custom-map-1",
+                true, List.of("Map VALID!"));
+        Screen screen = new Screen(Screen.Kind.MAP_MAKER, null, List.of(), -1, "", snap);
+        assertDoesNotThrow(() -> paint(screen, 784, 652));
     }
 }

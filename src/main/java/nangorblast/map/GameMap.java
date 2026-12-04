@@ -2,6 +2,7 @@ package nangorblast.map;
 
 import nangorblast.common.Position;
 import nangorblast.map.block.Block;
+import nangorblast.map.block.DestructibleBlock;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -78,13 +79,28 @@ public class GameMap {
 
     public void setTile(int x, int y, Tile tile) {
         if (isValidCoordinate(x, y) && tile != null) {
+            Tile previous = tiles[y][x];
+            if (previous != null) {
+                if (previous.getBlock() != null) {
+                    blocks.remove(previous.getBlock());
+                }
+                if (previous.getType() == TileType.SWITCH) {
+                    environmentManager.unregisterSwitch(previous.getPosition());
+                } else if (previous.isGate()) {
+                    environmentManager.unregisterGate(previous.getPosition());
+                }
+                if (previous.getType() == TileType.EXIT && tile.getType() != TileType.EXIT
+                        && previous.getPosition().equals(exitPosition)) {
+                    exitPosition = null;
+                }
+            }
             tiles[y][x] = tile;
             if (tile.isGate()) {
                 environmentManager.registerGate(tile);
             } else if (tile.getType() == TileType.SWITCH) {
                 environmentManager.registerSwitch(tile.getPosition());
             }
-            if (tile.hasBlock()) {
+            if (tile.hasBlock() && !blocks.contains(tile.getBlock())) {
                 blocks.add(tile.getBlock());
             }
         }
@@ -105,6 +121,10 @@ public class GameMap {
         if (block == null) return;
         Tile tile = getTile(block.getPosition());
         if (tile != null) {
+            Block existing = tile.getBlock();
+            if (existing != null && existing != block) {
+                blocks.remove(existing);
+            }
             tile.setBlock(block);
             if (!blocks.contains(block)) {
                 blocks.add(block);
@@ -148,6 +168,10 @@ public class GameMap {
         if (pos != null && !normalEnemySpawns.contains(pos)) {
             normalEnemySpawns.add(pos);
         }
+    }
+
+    public boolean removeNormalEnemySpawn(Position pos) {
+        return pos != null && normalEnemySpawns.remove(pos);
     }
 
     public void setNormalEnemySpawns(List<Position> spawns) {
@@ -232,6 +256,7 @@ public class GameMap {
      */
     public String renderToString() {
         StringBuilder sb = new StringBuilder();
+        List<String> hiddenMetadata = new ArrayList<>();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 Position p = new Position(x, y);
@@ -242,12 +267,20 @@ public class GameMap {
                 } else if (p.equals(bossSpawn)) {
                     sb.append('B');
                 } else {
-                    sb.append(tiles[y][x].getSymbol());
+                    Tile tile = tiles[y][x];
+                    sb.append(tile.getSymbol());
+                    if (tile.hasBlock() && tile.getBlock() instanceof DestructibleBlock dBlock
+                            && dBlock.getHiddenPowerUp() != null && !dBlock.isAutoAssignedPowerUp()) {
+                        hiddenMetadata.add("; hidden-powerup " + x + "," + y + "=" + dBlock.getHiddenPowerUp().getSymbol());
+                    }
                 }
             }
             if (y < height - 1) {
                 sb.append('\n');
             }
+        }
+        for (String line : hiddenMetadata) {
+            sb.append('\n').append(line);
         }
         return sb.toString();
     }

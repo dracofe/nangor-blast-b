@@ -107,6 +107,12 @@ public class SwingKeySource extends KeyAdapter implements KeySource {
         if (code >= KeyEvent.VK_NUMPAD0 && code <= KeyEvent.VK_NUMPAD9) {
             return '0' + code - KeyEvent.VK_NUMPAD0;
         }
+        if (code == KeyEvent.VK_MINUS) {
+            return event.isShiftDown() ? '_' : '-';
+        }
+        if (code == KeyEvent.VK_UNDERSCORE) {
+            return '_';
+        }
         return switch (code) {
             case KeyEvent.VK_UP, KeyEvent.VK_KP_UP -> Keys.UP;
             case KeyEvent.VK_DOWN, KeyEvent.VK_KP_DOWN -> Keys.DOWN;
@@ -114,6 +120,10 @@ public class SwingKeySource extends KeyAdapter implements KeySource {
             case KeyEvent.VK_RIGHT, KeyEvent.VK_KP_RIGHT -> Keys.RIGHT;
             case KeyEvent.VK_SPACE -> ' ';
             case KeyEvent.VK_ENTER -> '\n';
+            case KeyEvent.VK_ESCAPE -> Keys.ESC;
+            case KeyEvent.VK_BACK_SPACE -> Keys.BACKSPACE;
+            case KeyEvent.VK_OPEN_BRACKET -> '[';
+            case KeyEvent.VK_CLOSE_BRACKET -> ']';
             case KeyEvent.VK_SHIFT, KeyEvent.VK_CONTROL, KeyEvent.VK_ALT, KeyEvent.VK_META,
                  KeyEvent.VK_WINDOWS, KeyEvent.VK_ALT_GRAPH, KeyEvent.VK_CAPS_LOCK -> Keys.TIMEOUT;
             default -> Keys.UNKNOWN_SEQUENCE;

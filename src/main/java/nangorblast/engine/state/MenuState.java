@@ -66,6 +66,8 @@ public class MenuState extends AbstractStateHandler {
                 }
             }
             case HOW_TO_PLAY -> showingHelp = true;
+            case SELECT_MAP -> engine.openMapSelect();
+            case MAP_MAKER -> engine.openMapMaker();
             case EXIT -> engine.requestQuit();
         }
     }

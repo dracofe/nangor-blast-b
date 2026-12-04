@@ -20,4 +20,10 @@ public interface GameView {
     void showPause(GameContext ctx, WorldView world, List<String> options, int selected, String message);
 
     void showGameOver(GameContext ctx, WorldView world, boolean win, List<String> options, int selected, String message);
+
+    default void showMapSelect(List<String> options, int selected, String activeMapName, String message) {
+    }
+
+    default void showMapMaker(MapEditorSnapshot snapshot) {
+    }
 }
